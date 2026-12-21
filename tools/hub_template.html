@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Makook · مكوك للمرافق</title>
+<style>
+:root{--ink:#13263B;--paper:#F6F5F1;--card:#FFFFFF;--line:#D6DCE2;--teal:#0F7A66;--teal-soft:#DCEFEA;--amber:#B9781A;--amber-soft:#FBEFD9;--muted:#5B6878;--code:#0E1D2E}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;background:var(--paper);color:var(--ink);font-size:16px;line-height:1.65}
+header{position:sticky;top:0;z-index:20;background:var(--ink);color:#F6F5F1;display:flex;align-items:center;gap:14px;padding:10px 18px;flex-wrap:wrap}
+header .logo{font-family:Consolas,monospace;font-weight:700;letter-spacing:2px;border:2px solid #5FC4AE;color:#5FC4AE;padding:3px 9px;border-radius:6px}
+header h1{font-size:18px;margin:0;font-weight:700}
+header .sub{font-size:13px;color:#AFC0D0}
+header .sp{flex:1}
+header a.hbtn,header button.hbtn{background:transparent;color:#F6F5F1;border:1px solid #3B5672;border-radius:8px;padding:6px 12px;font-size:14px;text-decoration:none;cursor:pointer;font-family:inherit}
+header .hbtn:hover{background:#1F3B57}
+#menuBtn{display:none}
+.wrap{display:flex;min-height:calc(100vh - 56px)}
+nav{width:290px;flex:none;background:#EEF1F3;border-left:1px solid var(--line);padding:14px 10px;overflow-y:auto;position:sticky;top:56px;height:calc(100vh - 56px)}
+nav input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-family:inherit;font-size:14px;margin-bottom:10px}
+nav .grp{font-size:12px;font-weight:700;color:var(--muted);margin:14px 8px 6px;letter-spacing:.5px}
+nav a{display:block;padding:7px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14.5px}
+nav a:hover{background:#E1E7EC}
+nav a.on{background:var(--ink);color:#fff}
+nav a .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--amber);margin-inline-start:6px;vertical-align:middle}
+main{flex:1;min-width:0;padding:24px 32px 60px}
+.page{max-width:1120px;margin:0 auto}
+.hero{background:var(--ink);color:#F6F5F1;border-radius:16px;padding:28px 30px;margin-bottom:22px}
+.hero h2{margin:0 0 8px;font-size:30px}
+.hero p{margin:0;color:#C9D6E2;font-size:17px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:18px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;text-decoration:none;color:var(--ink);display:block}
+.card:hover{border-color:var(--teal);box-shadow:0 2px 10px rgba(15,122,102,.12)}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:0;color:var(--muted);font-size:14px}
+.card .k{font-size:12px;font-weight:700;color:var(--teal)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin:14px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:22px}
+.kpi span{font-size:13px;color:var(--muted)}
+.note{background:var(--amber-soft);border:1px solid #EBCB91;border-radius:10px;padding:10px 14px;font-size:14px;margin:12px 0}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;position:sticky;top:64px;z-index:5}
+.toolbar .t{font-weight:700;flex:1;min-width:180px}
+.btn{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:14px;cursor:pointer;font-family:inherit;color:var(--ink);text-decoration:none;display:inline-block}
+.btn:hover{border-color:var(--teal)}
+.btn.pri{background:var(--teal);color:#fff;border-color:var(--teal)}
+.btn.warn{color:#8A2E12}
+.badge{font-size:12px;background:var(--amber-soft);color:#7A4B06;border-radius:999px;padding:2px 10px;font-weight:700}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 32px}
+.doc h1{font-size:28px;line-height:1.35}
+.doc h2{font-size:22px;border-bottom:1px solid var(--line);padding-bottom:6px;margin-top:30px}
+.doc h3{font-size:18px}
+.doc a{color:var(--teal)}
+.doc code{font-family:Consolas,"Courier New",monospace;background:#EEF1F3;padding:1px 5px;border-radius:4px;font-size:.92em;direction:ltr;unicode-bidi:embed}
+.doc pre{background:var(--code);color:#DCE7F0;padding:14px 16px;border-radius:10px;overflow-x:auto;direction:ltr;text-align:left}
+.doc pre code{background:none;color:inherit;padding:0}
+.tw{overflow-x:auto;margin:12px 0}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px}
+.doc th{background:var(--ink);color:#fff;padding:8px 10px;text-align:start;font-weight:700}
+.doc td{border-bottom:1px solid var(--line);padding:7px 10px;vertical-align:top}
+.doc tr:nth-child(even) td{background:#F6F7F8}
+.doc blockquote{border-inline-start:4px solid var(--teal);margin:12px 0;padding:6px 14px;background:var(--teal-soft);border-radius:6px}
+.editor{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.editor textarea{width:100%;min-height:70vh;font-family:Consolas,"Courier New",monospace;font-size:14px;line-height:1.5;border:1px solid var(--line);border-radius:12px;padding:12px;resize:vertical;background:#FFFFFE;color:var(--ink)}
+.editor .doc{max-height:72vh;overflow:auto}
+.frame{width:100%;height:calc(100vh - 170px);min-height:560px;border:1px solid var(--line);border-radius:12px;background:#fff}
+table.plain{border-collapse:collapse;width:100%;font-size:14px;background:var(--card)}
+table.plain th{background:#E6ECF0;text-align:start;padding:7px 10px}
+table.plain td{border-bottom:1px solid var(--line);padding:6px 10px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:700}
+.hits{font-size:13px;color:var(--muted)}
+mark{background:#FCE9B8}
+.ltr{direction:ltr;text-align:left}
+@media (max-width:860px){
+  #menuBtn{display:inline-block}
+  nav{position:fixed;top:56px;right:0;z-index:30;height:calc(100vh - 56px);transform:translateX(100%);transition:transform .2s;box-shadow:-6px 0 20px rgba(0,0,0,.15)}
+  nav.open{transform:none}
+  main{padding:14px 12px 50px}
+  .doc{padding:16px 14px}
+  .editor{grid-template-columns:1fr}
+  .toolbar{top:58px}
+  header .sub{display:none}
+}
+@media print{header,nav,.toolbar{display:none}main{padding:0}.doc{border:none}}
+</style>
+</head>
+<body>
+<header>
+  <button class="hbtn" id="menuBtn" aria-label="القائمة">☰</button>
+  <span class="logo">MAKOOK</span>
+  <div><h1>مكوك للمرافق</h1><div class="sub">Utilities Decision Intelligence · offline · traceable</div></div>
+  <span class="sp"></span>
+  <a class="hbtn" id="deckLink" target="_blank" rel="noopener">العرض التقديمي ↗</a>
+  <a class="hbtn" id="repoLink" target="_blank" rel="noopener">GitHub ↗</a>
+</header>
+<div class="wrap">
+  <nav id="nav">
+    <input id="q" type="search" placeholder="ابحث في كل المستندات…" aria-label="بحث">
+    <div id="navList"></div>
+  </nav>
+  <main><div class="page" id="view"></div></main>
+</div>
+
+<script id="payload" type="application/json">__PAYLOAD__</script>
+<script id="app-b64" type="text/plain">__APP_B64__</script>
+<script id="xlsx-ex-b64" type="text/plain">__XLSX_EX_B64__</script>
+<script id="xlsx-bl-b64" type="text/plain">__XLSX_BL_B64__</script>
+<script>/*__MARKED__*/</script>
+<script>
+(function(){
+'use strict';
+var P = JSON.parse(document.getElementById('payload').textContent);
+var DOCS = P.docs;
+var byId = {}; DOCS.forEach(function(d){ byId[d.id] = d; });
+var LS = 'makook:doc:';
+var view = document.getElementById('view');
+var nav = document.getElementById('nav');
+document.getElementById('deckLink').href = P.deck;
+document.getElementById('repoLink').href = P.repo;
+document.getElementById('menuBtn').onclick = function(){ nav.classList.toggle('open'); };
+
+function store(){ try { return window.localStorage; } catch(e){ return null; } }
+function getLocal(id){ var s = store(); try { return s ? s.getItem(LS + id) : null; } catch(e){ return null; } }
+function setLocal(id, v){ var s = store(); try { if (s) { s.setItem(LS + id, v); return true; } } catch(e){} return false; }
+function delLocal(id){ var s = store(); try { if (s) s.removeItem(LS + id); } catch(e){} }
+function mdOf(d){ return getLocal(d.id) || d.md; }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+function b64Blob(id, type){
+  var b = atob(document.getElementById(id).textContent.trim());
+  var u = new Uint8Array(b.length);
+  for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+  return new Blob([u], {type: type});
+}
+var urls = {};
+function blobUrl(id, type){ if (!urls[id]) urls[id] = URL.createObjectURL(b64Blob(id, type)); return urls[id]; }
+function download(name, blob){
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+function render(md, el){
+  el.innerHTML = window.marked.parse(md, {gfm: true});
+  el.querySelectorAll('table').forEach(function(t){ var w = document.createElement('div'); w.className = 'tw'; t.parentNode.insertBefore(w, t); w.appendChild(t); });
+  el.querySelectorAll('a[href]').forEach(function(a){ if (/^https?:/i.test(a.getAttribute('href'))) { a.target = '_blank'; a.rel = 'noopener'; } });
+}
+
+function navHtml(filter){
+  var groups = {}, order = [];
+  var items = [['home','الصفحة الرئيسية','البوابة'],['demo','الديمو: المحرك التفاعلي','البوابة'],['templates','قوالب إدخال البيانات','البوابة']];
+  var h = '';
+  if (!filter) {
+    h += '<div class="grp">البوابة</div>';
+    items.forEach(function(it){ h += '<a href="#/' + it[0] + '" data-r="' + it[0] + '">' + it[1] + '</a>'; });
+  }
+  DOCS.forEach(function(d){
+    if (filter) {
+      var txt = (d.title + '\n' + mdOf(d)).toLowerCase();
+      if (txt.indexOf(filter) < 0) return;
+    }
+    if (!groups[d.group]) { groups[d.group] = []; order.push(d.group); }
+    groups[d.group].push(d);
+  });
+  order.forEach(function(g){
+    h += '<div class="grp">' + esc(g) + '</div>';
+    groups[g].forEach(function(d){
+      var n = '';
+      if (filter) { var c = mdOf(d).toLowerCase().split(filter).length - 1; n = ' <span class="hits">(' + c + ')</span>'; }
+      h += '<a href="#/doc/' + d.id + (filter ? '?q=' + encodeURIComponent(filter) : '') + '" data-r="doc/' + d.id + '">' + esc(d.title) + (getLocal(d.id) ? '<span class="dot" title="تعديل محلي"></span>' : '') + n + '</a>';
+    });
+  });
+  if (filter && !order.length) h += '<p class="hits" style="padding:8px">لا نتائج.</p>';
+  document.getElementById('navList').innerHTML = h;
+  markNav();
+}
+function markNav(){
+  var r = (location.hash.replace(/^#\//, '') || 'home').split('?')[0];
+  document.querySelectorAll('#navList a').forEach(function(a){ a.classList.toggle('on', a.getAttribute('data-r') === r); });
+}
+document.getElementById('q').addEventListener('input', function(e){ navHtml(e.target.value.trim().toLowerCase()); });
+
+function home(){
+  view.innerHTML =
+    '<div class="hero"><h2>مكوك للمرافق</h2><p>محرك قرارات حتمي للكهرباء والمياه والغاز والديزل والـ CO2 في المصانع. كل رقم له meter ومعادلة ومصدر. كل الملفات هنا، تعمل بلا إنترنت.</p></div>' +
+    '<div class="kpis">' +
+      '<div class="kpi"><b>10.9%</b><span>فجوة التشغيل في المثال (اصطناعي)</span></div>' +
+      '<div class="kpi"><b>1.17 مليون ج</b><span>الفجوة السنوية بالجنيه</span></div>' +
+      '<div class="kpi"><b>181 t</b><span>tCO2e في السنة</span></div>' +
+      '<div class="kpi"><b>~1 ث</b><span>Replay لسنة كاملة 8,760 ساعة</span></div>' +
+    '</div>' +
+    '<div class="cards">' +
+      card('#/doc/start','01','ابدأ من هنا','الخطوات بالترتيب، وماذا تستخرج من المصنع، ومعايير go/no-go') +
+      card('#/demo','02','الديمو التفاعلي','8 تبويبات: VEE وbaseline وdispatch أمثل وsetback وفجوات وMACC وCO2 وتتبّع') +
+      card('#/templates','03','قوالب الإدخال','نسخة بمثال كامل ونسخة فارغة، وأعمدة كل شيت ووحداتها') +
+      card('#/doc/study','04','الدراسة الرئيسية','مكوك وماكنزي والسوق والمحرك والرياضيات والمعايير (OODA)') +
+      card('#/doc/costs','05','التشغيل والتكلفة','نماذج التسليم والهاردوير والميزانية والعائد مقابل الاستثمار') +
+      card('#/doc/build','06','Build notes','كل معادلة وافتراض في المحرك، ونتائج المطابقة المستقلة') +
+      card('#/doc/qa','07','QA report','اختبار مستقل: 93/93 فحصاً، وإعادة حساب بـ HiGHS MILP') +
+      card(P.deck,'08','العرض التقديمي ↗','20 سلايد. يحتاج إنترنت؛ يتصدّر PowerPoint أو PDF', true) +
+    '</div>' +
+    '<div class="note">كل مستند قابل للتعديل: افتحه واضغط «تعديل». التعديل يُحفظ على هذا الجهاز، و«تنزيل .md» يعطيك الملف لترفعه على GitHub. النقطة البرتقالية في القائمة تعني أن للمستند تعديلاً محلياً.</div>';
+}
+function card(href, k, t, p, ext){ return '<a class="card" href="' + href + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '><div class="k">' + k + '</div><h3>' + t + '</h3><p>' + p + '</p></a>'; }
+
+function docPage(id, q){
+  var d = byId[id]; if (!d) { home(); return; }
+  var local = !!getLocal(id);
+  view.innerHTML =
+    '<div class="toolbar"><span class="t">' + esc(d.title) + ' ' + (local ? '<span class="badge">تعديل محلي</span>' : '') + '</span>' +
+    '<button class="btn pri" id="bEdit">تعديل</button>' +
+    '<button class="btn" id="bDl">تنزيل .md</button>' +
+    (local ? '<button class="btn warn" id="bReset">استرجاع الأصل</button>' : '') +
+    '<a class="btn" target="_blank" rel="noopener" href="' + P.repo + '/edit/main/' + d.path + '">تعديل على GitHub ↗</a>' +
+    '<button class="btn" id="bPrint">طباعة</button></div>' +
+    '<article class="doc" id="docBody" dir="' + d.dir + '"></article>';
+  var body = document.getElementById('docBody');
+  render(mdOf(d), body);
+  if (q) highlight(body, q);
+  document.getElementById('bEdit').onclick = function(){ editPage(id); };
+  document.getElementById('bDl').onclick = function(){ download(d.path.split('/').pop(), new Blob([mdOf(d)], {type: 'text/markdown;charset=utf-8'})); };
+  document.getElementById('bPrint').onclick = function(){ window.print(); };
+  var r = document.getElementById('bReset');
+  if (r) r.onclick = function(){ if (confirm('حذف التعديل المحلي والرجوع للنسخة الأصلية؟')) { delLocal(id); navHtml(''); docPage(id); } };
+  window.scrollTo(0, 0);
+}
+function highlight(root, q){
+  var first = null;
+  var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+  var nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(function(n){
+    var i = n.nodeValue.toLowerCase().indexOf(q); if (i < 0) return;
+    var m = document.createElement('mark'); var after = n.splitText(i); after.splitText(q.length);
+    m.appendChild(after.cloneNode(true)); after.parentNode.replaceChild(m, after); if (!first) first = m;
+  });
+  if (first) setTimeout(function(){ first.scrollIntoView({block: 'center'}); }, 50);
+}
+function editPage(id){
+  var d = byId[id];
+  view.innerHTML =
+    '<div class="toolbar"><span class="t">تعديل: ' + esc(d.title) + '</span>' +
+    '<button class="btn pri" id="bSave">حفظ على هذا الجهاز</button>' +
+    '<button class="btn" id="bDl2">تنزيل .md</button>' +
+    '<button class="btn" id="bCancel">إلغاء</button></div>' +
+    '<div class="editor"><textarea id="ta" dir="' + d.dir + '" spellcheck="false"></textarea><article class="doc" id="pv" dir="' + d.dir + '"></article></div>';
+  var ta = document.getElementById('ta'), pv = document.getElementById('pv');
+  ta.value = mdOf(d); render(ta.value, pv);
+  var t = null; ta.addEventListener('input', function(){ clearTimeout(t); t = setTimeout(function(){ render(ta.value, pv); }, 250); });
+  document.getElementById('bSave').onclick = function(){
+    if (ta.value === d.md) { delLocal(id); } else if (!setLocal(id, ta.value)) { alert('المتصفح لا يسمح بالحفظ المحلي هنا. استخدم «تنزيل .md».'); return; }
+    navHtml(''); docPage(id);
+  };
+  document.getElementById('bDl2').onclick = function(){ download(d.path.split('/').pop(), new Blob([ta.value], {type: 'text/markdown;charset=utf-8'})); };
+  document.getElementById('bCancel').onclick = function(){ docPage(id); };
+}
+
+function demo(){
+  var u = blobUrl('app-b64', 'text/html');
+  view.innerHTML =
+    '<div class="toolbar"><span class="t">الديمو: Utilities Decision Intelligence Engine</span>' +
+    '<button class="btn pri" id="bOpen">فتح في نافذة كاملة</button>' +
+    '<button class="btn" id="bDlApp">تنزيل UDI_Demo.html</button></div>' +
+    '<div class="note">يبدأ بمثال عمل اصطناعي. لتجربة بياناتك: «Load my workbook (.xlsx)» داخل الديمو، بعد ملء القالب من صفحة «قوالب إدخال البيانات».</div>' +
+    '<iframe class="frame" id="appFrame" title="UDI demo" src="' + u + '"></iframe>';
+  document.getElementById('bOpen').onclick = function(){ window.open(u, '_blank'); };
+  document.getElementById('bDlApp').onclick = function(){ download('UDI_Demo.html', b64Blob('app-b64', 'text/html')); };
+}
+
+function templates(){
+  var X = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  var h = '<div class="toolbar"><span class="t">قوالب إدخال البيانات</span>' +
+    '<button class="btn pri" id="bBlank">تنزيل القالب الفارغ</button>' +
+    '<button class="btn" id="bEx">تنزيل القالب بالمثال</button></div>' +
+    '<div class="note">املأ القالب الفارغ ببيانات مرفق واحد لـ 12 شهراً على الأقل، ثم حمّله في الديمو. كل شيت داخل الملف فيه ملاحظة «من أين تستخرجه». الصف 1 أسماء الأعمدة كما يقرأها المحرك، والصف 2 الوحدات، والبيانات من الصف 3.</div>';
+  P.sheets.forEach(function(s){
+    h += '<details' + (s.name.indexOf('04') === 0 ? ' open' : '') + '><summary class="ltr">' + esc(s.name) + (s.cols.length ? ' · ' + s.cols.length + ' columns' : ' · instructions') + '</summary>';
+    if (s.cols.length) {
+      h += '<div class="tw"><table class="plain ltr"><tr><th>#</th><th>column</th><th>unit</th></tr>';
+      s.cols.forEach(function(c, i){ h += '<tr><td>' + (i + 1) + '</td><td><code>' + esc(c[0]) + '</code></td><td>' + esc(c[1]) + '</td></tr>'; });
+      h += '</table></div>';
+    } else { h += '<p>شرح الملء وخطوات الاستخراج: افتح الشيت داخل الملف.</p>'; }
+    h += '</details>';
+  });
+  view.innerHTML = h;
+  document.getElementById('bBlank').onclick = function(){ download('UDI_Input_Template_BLANK.xlsx', b64Blob('xlsx-bl-b64', X)); };
+  document.getElementById('bEx').onclick = function(){ download('UDI_Input_Template_EXAMPLE.xlsx', b64Blob('xlsx-ex-b64', X)); };
+}
+
+function route(){
+  var h = location.hash.replace(/^#\//, '') || 'home';
+  var parts = h.split('?'), path = parts[0], q = '';
+  if (parts[1]) { var m = parts[1].match(/q=([^&]*)/); if (m) q = decodeURIComponent(m[1]); }
+  nav.classList.remove('open');
+  if (path === 'demo') demo();
+  else if (path === 'templates') templates();
+  else if (path.indexOf('doc/') === 0) docPage(path.slice(4), q);
+  else home();
+  markNav();
+}
+window.addEventListener('hashchange', route);
+navHtml('');
+route();
+})();
+</script>
+</body>
+</html>

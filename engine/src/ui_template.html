@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UDI · Utilities Decision Intelligence Engine (offline demo)</title>
+<style>
+:root{--ink:#0f172a;--ink2:#334155;--mut:#64748b;--line:#e2e8f0;--line2:#cbd5e1;--bg:#f4f4ef;--panel:#fff;--acc:#0e7490;--act:#b45309;--opt:#0e7490;--bad:#b91c1c;--ok:#15803d;--warn:#a16207;--ch:#0e7490;--cp:#6d28d9;--bl:#c2410c;--mono:ui-monospace,"Cascadia Mono","Cascadia Code",Consolas,"Liberation Mono",Menlo,monospace}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums}
+a{color:var(--acc)}
+code,.mono{font-family:var(--mono);font-size:12.5px}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 18px;background:#0b1220;color:#e2e8f0;flex-wrap:wrap;border-bottom:3px solid #38bdf8}
+.brand{display:flex;gap:12px;align-items:center}
+.mark{font:700 15px/1 var(--mono);border:2px solid #38bdf8;color:#38bdf8;padding:7px 9px;letter-spacing:3px}
+.t1{font-weight:650;font-size:16px;letter-spacing:.01em}.t2{font-size:12px;color:#94a3b8}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-size:13px;border:1px solid #475569;background:#111827;color:#e2e8f0;padding:7px 12px;cursor:pointer;border-radius:3px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:#38bdf8}.btn.primary{background:#0e7490;border-color:#0e7490;color:#fff}
+.btn.light{background:#fff;color:var(--ink);border-color:var(--line2)}.btn.light:hover{border-color:var(--acc)}
+.banner{padding:7px 18px;font-size:13px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line)}
+.banner.example{background:#fff7e0;color:#713f12;border-bottom-color:#f5c542}
+.banner.user{background:#e6f6f8;color:#134e4a;border-bottom-color:#7dd3e0}
+.banner b{font-weight:700}.banner .fp{font-family:var(--mono);font-size:12px;opacity:.85}
+.progress{display:flex;align-items:center;gap:10px;padding:6px 18px;background:#0b1220;color:#cbd5e1;font-size:12.5px}
+.progress .bar{flex:0 0 260px;height:6px;background:#1e293b;border-radius:3px;overflow:hidden}.progress .bar i{display:block;height:100%;width:0;background:#38bdf8;transition:width .15s}
+.hidden{display:none!important}
+.errors{margin:12px 18px;border:2px solid var(--bad);background:#fff5f5;padding:12px 16px}
+.errors h3{margin:0 0 6px;color:var(--bad)}.errors ul{margin:4px 0 8px 18px;padding:0}.errors .sh{font-weight:700;font-family:var(--mono);margin-top:6px}
+.layout{display:grid;grid-template-columns:232px minmax(0,1fr)}
+nav{border-right:1px solid var(--line);background:#fafaf6;padding:12px 0;position:sticky;top:0;align-self:start;height:100vh;overflow:auto}
+nav .grp{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);padding:10px 16px 4px}
+nav button{display:flex;gap:10px;width:100%;text-align:left;border:0;background:none;padding:8px 16px;font:inherit;color:var(--ink2);cursor:pointer;border-left:3px solid transparent}
+nav button .k{font-family:var(--mono);color:var(--mut);font-size:12px;width:20px;padding-top:1px}
+nav button:hover{background:#fff}
+nav button.on{background:#fff;border-left-color:var(--acc);color:var(--ink);font-weight:650}
+main{padding:18px 26px 70px;min-width:0;max-width:1320px}
+section.tab{display:none}section.tab.on{display:block}
+.tabhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line2);padding-bottom:8px;margin-bottom:12px}
+h2{font-size:21px;margin:0;font-weight:650}.what{color:var(--ink2);margin:4px 0 0;max-width:920px}
+.ref{font-family:var(--mono);font-size:11px;color:var(--mut);border:1px solid var(--line2);padding:2px 6px;background:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:10px;margin:12px 0 14px}
+.kpi{background:#fff;border:1px solid var(--line);padding:10px 12px 9px;border-top:3px solid var(--acc);min-width:0}
+.kpi .l{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut)}
+.kpi .v{font-size:21px;font-weight:650;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .s{font-size:12px;color:var(--mut)}
+.card{background:#fff;border:1px solid var(--line);padding:14px 16px;margin:0 0 14px;min-width:0}
+.card h3{margin:0 0 8px;font-size:12.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink2)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px}.grid2>*{min-width:0}#dispTable th{white-space:normal;vertical-align:bottom}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);font-weight:650;background:#f8fafc;white-space:nowrap}
+td.n,th.n{text-align:right;white-space:nowrap}
+td code{white-space:nowrap}
+tr.tot td{font-weight:700;border-top:2px solid var(--line2)}
+tr.sel td{background:#ecfeff}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;font-weight:650;white-space:nowrap}
+.pass,.good,.excellent{background:#dcfce7;color:#166534}.warn,.typical,.opportunity,.carbon-only{background:#fef3c7;color:#854d0e}
+.fail,.poor,.gap{background:#fee2e2;color:#991b1b}.na,.not-yet{background:#e2e8f0;color:#334155}
+.g0{background:#e0f2fe;color:#075985}.g1{background:#ede9fe;color:#5b21b6}.g2{background:#ffe4e6;color:#9f1239}
+details.calc{border:1px dashed #94a3b8;background:#f8fafc;padding:6px 12px;margin:10px 0 2px}
+details.calc summary{cursor:pointer;color:var(--acc);font-weight:650;font-size:13px}
+details.calc[open]{background:#fbfdff}
+.f{font-family:var(--mono);font-size:12.5px;background:#0f172a;color:#e2e8f0;padding:8px 10px;margin:6px 0;white-space:pre-wrap;overflow-x:auto}
+.note{font-size:12.5px;color:var(--ink2);background:#f8fafc;border-left:3px solid var(--line2);padding:6px 10px;margin:8px 0}
+.warnbox{font-size:13px;background:#fff7ed;border-left:4px solid #ea580c;padding:8px 12px;margin:8px 0}
+.okbox{font-size:13px;background:#f0fdf4;border-left:4px solid #16a34a;padding:8px 12px;margin:8px 0}
+.ctl{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:4px 0 10px;font-size:13px}
+.ctl label{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;max-width:100%}.ctl select{max-width:100%;min-width:0}
+select,input[type=number],input[type=date]{font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--line2);background:#fff;border-radius:3px}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:"Segoe UI",system-ui,sans-serif}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:2px 0 6px}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-2px}
+.gantt{border-collapse:separate;border-spacing:2px;font-size:11px;width:auto}
+.gantt td,.gantt th{border:0;padding:0;text-align:center}
+.gantt th{background:none;font-size:10px;color:var(--mut);padding:0 2px;text-transform:none;letter-spacing:0}
+.gantt td.u{text-align:right;padding-right:6px;font-family:var(--mono);font-size:11px;white-space:nowrap}
+.gantt td.c{width:30px;height:22px;font-size:9.5px;color:#fff;font-family:var(--mono);line-height:22px}
+.gantt td.off{background:#eef2f6;color:transparent}
+.gantt td.b{font-size:9px;color:var(--ink2);height:auto;line-height:1.1;vertical-align:top;max-width:30px;word-break:break-word}
+.sysrow{display:flex;gap:18px;flex-wrap:wrap}
+.sysrow>div{min-width:0}
+.small{font-size:12px;color:var(--mut)}
+.right{text-align:right}
+.src a{font-size:12px;margin-right:8px;white-space:nowrap}
+.print-only{display:none}
+@media (max-width:860px){
+ .layout{grid-template-columns:1fr}
+ nav{position:sticky;top:0;height:auto;display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);z-index:5;padding:0;background:#fff}
+ nav .grp{display:none}
+ nav button{white-space:nowrap;border-left:0;border-bottom:3px solid transparent;width:auto;padding:10px 12px}
+ nav button.on{border-bottom-color:var(--acc)}
+ main{padding:12px 10px 50px}
+ .grid2{grid-template-columns:1fr}
+ .kpi .v{font-size:18px}
+ header.top{padding:8px 10px}
+ .banner{font-size:12px;padding:6px 10px;gap:4px 10px}.banner .fp{font-size:11px}
+ .btn{padding:6px 9px;font-size:12.5px}
+}
+@media print{
+ @page{size:A4;margin:12mm}
+ body{background:#fff;font-size:11px}
+ body>*{display:none!important}
+ #report{display:block!important}
+ #report h1{font-size:17px;margin:0 0 2px}
+ #report table{font-size:10.5px}
+ #report th,#report td{padding:2px 5px}
+ #report .kpis{grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}
+ #report .kpi{padding:5px 7px}#report .kpi .v{font-size:15px}
+ #report .card{padding:6px 8px;margin:0 0 6px;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="mark">UDI</div><div><div class="t1">Utilities Decision Intelligence Engine</div><div class="t2">Deterministic replay &amp; optimisation of electricity · gas · diesel · water · CO₂ — offline, traceable</div></div></div>
+  <div class="actions">
+    <button id="loadBtn" class="btn primary" type="button" title="Read an input workbook (.xlsx) built from UDI_Input_Template_BLANK.xlsx">&#8682; Load my workbook (.xlsx)</button>
+    <input type="file" id="fileInput" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+    <button id="resetBtn" class="btn" type="button">&#8634; Reset to example</button>
+    <button id="csvBtn" class="btn" type="button">Export results (CSV)</button>
+    <button id="printBtn" class="btn" type="button">Print 1-page report</button>
+  </div>
+</header>
+<div id="banner" class="banner example"></div>
+<div id="progress" class="progress hidden"><div class="bar"><i></i></div><span id="progressTxt">Working…</span></div>
+<div id="errors" class="errors hidden"></div>
+<div class="layout">
+  <nav id="nav">
+    <div class="grp">Measure</div>
+    <button data-tab="vee" class="on"><span class="k">01</span><span>Data health (VEE)</span></button>
+    <button data-tab="baseline"><span class="k">02</span><span>Baseline · ISO 50006</span></button>
+    <div class="grp">Optimise</div>
+    <button data-tab="dispatch"><span class="k">03</span><span>Optimal dispatch &amp; replay</span></button>
+    <button data-tab="hvac"><span class="k">04</span><span>HVAC setback (GMP)</span></button>
+    <button data-tab="rules"><span class="k">05</span><span>Best-practice gaps</span></button>
+    <div class="grp">Decide</div>
+    <button data-tab="measures"><span class="k">06</span><span>Measures, MACC &amp; portfolio</span></button>
+    <button data-tab="carbon"><span class="k">07</span><span>Carbon &amp; targets</span></button>
+    <button data-tab="trace"><span class="k">08</span><span>Traceability log</span></button>
+  </nav>
+  <main id="main">
+    <section class="tab on" id="tab-vee"></section>
+    <section class="tab" id="tab-baseline"></section>
+    <section class="tab" id="tab-dispatch"></section>
+    <section class="tab" id="tab-hvac"></section>
+    <section class="tab" id="tab-rules"></section>
+    <section class="tab" id="tab-measures"></section>
+    <section class="tab" id="tab-carbon"></section>
+    <section class="tab" id="tab-trace"></section>
+  </main>
+</div>
+<div id="report" class="print-only"></div>
+<script id="udi-example" type="application/json"></script>
+<script id="udi-engine">
+/*__ENGINE__*/
+</script>
+<script id="udi-ui">
+"use strict";
+(function () {
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = s => String(s === null || s === undefined ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const isNum = v => typeof v === "number" && isFinite(v);
+  function fmt(x, d) { if (!isNum(x)) return "–"; d = d === undefined ? 0 : d; return x.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  const pct = (x, d) => (isNum(x) ? fmt(100 * x, d === undefined ? 1 : d) + "%" : "–");
+  const pv = p => (!isNum(p) ? "–" : p < 1e-4 ? p.toExponential(2) : p.toFixed(4));
+  const S = { raw: null, sourceName: "", isExample: true, opts: { period: "first12", np1: "workbook", exponent: 2, shadow: false, objective: "npv", maxGate: "G2", budget: null, targetPct: null, targetYear: null, day: null, showPressure: true }, busy: false };
+  window.__UDI_STATE = S;
+  const cur = () => (S.M ? S.M.site.currency : "EGP");
+  const money = (x, d) => (isNum(x) ? cur() + " " + fmt(x, d || 0) : "–");
+  const srcA = (u, label) => (u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(label || shortUrl(u))}</a>` : "");
+  function shortUrl(u) { try { const h = u.replace(/^https?:\/\//, "").split("/")[0].replace(/^www\./, ""); return h; } catch (e) { return u; } }
+  const calc = (inner, label) => `<details class="calc"><summary>${label || "Show calculation"}</summary>${inner}</details>`;
+  const kpi = (l, v, s, color) => `<div class="kpi" ${color ? `style="border-top-color:${color}"` : ""}><div class="l">${l}</div><div class="v" title="${esc(String(v).replace(/<[^>]+>/g, ""))}">${v}</div><div class="s">${s || ""}</div></div>`;
+  const pill = (txt, cls) => `<span class="pill ${esc((cls || txt).toLowerCase().replace(/\s+/g, "-"))}">${esc(txt)}</span>`;
+  const head = (title, what, ref) => `<div class="tabhead"><div><h2>${title}</h2><p class="what"><b>What this computes:</b> ${what}</p></div>${ref ? `<span class="ref">${ref}</span>` : ""}</div>`;
+  function table(cols, rows, opt) {
+    opt = opt || {};
+    const th = cols.map(c => `<th class="${c.n ? "n" : ""}">${c.h}</th>`).join("");
+    const tr = rows.map(r => `<tr class="${r._cls || ""}">${cols.map(c => { const v = c.f ? c.f(r) : r[c.k]; return `<td class="${c.n ? "n" : ""}">${v === undefined || v === null ? "" : v}</td>`; }).join("")}</tr>`).join("");
+    return `<div class="tw"><table ${opt.id ? `id="${opt.id}"` : ""}><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div>`;
+  }
+
+  /* ================================================================ SVG charts (hand-drawn) */
+  function niceTicks(lo, hi, n) {
+    if (lo === hi) { hi = lo + 1; }
+    const span = hi - lo, step0 = span / (n || 5), mag = Math.pow(10, Math.floor(Math.log10(step0))), r = step0 / mag;
+    const step = (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag; const a = Math.floor(lo / step) * step, b = Math.ceil(hi / step) * step;
+    const t = []; for (let v = a; v <= b + step * 1e-6; v += step) t.push(+v.toPrecision(12)); return t;
+  }
+  function shortNum(v) { const a = Math.abs(v); return a >= 1e9 ? (v / 1e9).toFixed(a >= 1e10 ? 0 : 1) + "G" : a >= 1e6 ? (v / 1e6).toFixed(a >= 1e8 ? 0 : 1) + "M" : a >= 1e4 ? (v / 1e3).toFixed(0) + "k" : a >= 1e3 ? (v / 1e3).toFixed(1) + "k" : +v.toPrecision(3) + ""; }
+  /** Generic XY chart: bars (grouped or stacked) and lines over categorical x. */
+  function chartXY(o) {
+    const W = o.w || 820, H = o.h || 280, L = 64, R = 14, T = 14, B = 44; const pw = W - L - R, ph = H - T - B;
+    const n = o.labels.length; const bars = o.series.filter(s => s.type === "bar"), lines = o.series.filter(s => s.type !== "bar");
+    let lo = o.zero === false ? Infinity : 0, hi = o.zero === false ? -Infinity : 0;
+    for (let i = 0; i < n; i++) {
+      if (o.stack) { let p = 0, q = 0; for (const s of bars) { const v = s.values[i] || 0; if (v >= 0) p += v; else q += v; } hi = Math.max(hi, p); lo = Math.min(lo, q); }
+      else for (const s of bars) { const v = s.values[i]; if (isNum(v)) { hi = Math.max(hi, v); lo = Math.min(lo, v); } }
+      for (const s of lines) { const v = s.values[i]; if (isNum(v)) { hi = Math.max(hi, v); lo = Math.min(lo, v); } }
+    }
+    if (!isFinite(lo)) { lo = 0; hi = 1; }
+    const ticks = niceTicks(lo, hi, 5); const y0 = ticks[0], y1 = ticks[ticks.length - 1];
+    const Y = v => T + ph - (v - y0) / (y1 - y0) * ph; const bw = pw / n; const X = i => L + bw * (i + 0.5);
+    let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title || "chart")}">`;
+    for (const t of ticks) g += `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" stroke="${t === 0 ? "#64748b" : "#e2e8f0"}" stroke-width="${t === 0 ? 1 : 1}"/><text x="${L - 6}" y="${Y(t) + 4}" font-size="11" text-anchor="end" fill="#64748b">${o.yFmt ? o.yFmt(t) : shortNum(t)}</text>`;
+    if (o.yTitle) g += `<text x="12" y="${T + ph / 2}" font-size="11" fill="#475569" text-anchor="middle" transform="rotate(-90 12 ${T + ph / 2})">${esc(o.yTitle)}</text>`;
+    const every = Math.max(1, Math.ceil(n / (W / 52)));
+    for (let i = 0; i < n; i++) if (i % every === 0) g += `<text x="${X(i)}" y="${H - B + 16}" font-size="10.5" fill="#475569" text-anchor="middle">${esc(o.labels[i])}</text>`;
+    if (bars.length) {
+      const gw = bw * 0.72; const each = o.stack ? gw : gw / bars.length;
+      for (let i = 0; i < n; i++) { let p = 0, q = 0;
+        bars.forEach((s, j) => { const v = s.values[i]; if (!isNum(v)) return; let a, b; if (o.stack) { if (v >= 0) { a = p; b = p + v; p = b; } else { a = q + v; b = q; q = a; } } else { a = Math.min(0, v); b = Math.max(0, v); }
+          const x = X(i) - gw / 2 + (o.stack ? 0 : j * each); g += `<rect x="${x.toFixed(1)}" y="${Y(b).toFixed(1)}" width="${Math.max(1, each - 1).toFixed(1)}" height="${Math.max(0.5, Y(a) - Y(b)).toFixed(1)}" fill="${s.color}" opacity="${s.opacity || 0.9}"><title>${esc(o.labels[i])} · ${esc(s.name)}: ${fmt(v, s.d || 0)}</title></rect>`; }); }
+    }
+    for (const s of lines) {
+      let d = "", pen = false; for (let i = 0; i < n; i++) { const v = s.values[i]; if (!isNum(v)) { pen = false; continue; } d += (pen ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1); pen = true; }
+      g += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width || 2}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""}/>`;
+      if (s.dots !== false && n <= 40) for (let i = 0; i < n; i++) { const v = s.values[i]; if (isNum(v)) g += `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="2.6" fill="${s.color}"><title>${esc(o.labels[i])} · ${esc(s.name)}: ${fmt(v, s.d || 0)}</title></circle>`; }
+    }
+    if (o.vline !== undefined) g += `<line x1="${L + bw * o.vline}" x2="${L + bw * o.vline}" y1="${T}" y2="${T + ph}" stroke="#94a3b8" stroke-dasharray="4 3"/><text x="${L + bw * o.vline + 4}" y="${T + 11}" font-size="10.5" fill="#64748b">${esc(o.vlineLabel || "")}</text>`;
+    g += `</svg>`;
+    const leg = `<div class="legend">${o.series.map(s => `<span><i style="background:${s.color};${s.type === "bar" ? "" : "height:3px;vertical-align:3px"}"></i>${esc(s.name)}</span>`).join("")}</div>`;
+    return leg + g;
+  }
+  /** Waterfall (loss bridge). steps: {label, value, kind:'total'|'delta', color} */
+  function waterfall(steps, o) {
+    o = o || {}; const W = o.w || 860, H = o.h || 300, L = 70, R = 12, T = 18, B = 70; const pw = W - L - R, ph = H - T - B;
+    let run = 0, lo = Infinity, hi = -Infinity; const geo = steps.map(s => { let a, b; if (s.kind === "total") { a = 0; b = s.value; run = s.value; } else { a = run; b = run + s.value; run = b; } lo = Math.min(lo, a, b); hi = Math.max(hi, a, b); return { a, b }; });
+    // axis starts near the smallest total so the deltas are readable (noted under the chart)
+    const totals = steps.filter(s => s.kind === "total").map(s => s.value); const ends = geo.flatMap((g, i) => (steps[i].kind === "total" ? [g.b] : [g.a, g.b]));
+    lo = Math.min(...ends); const pad = (hi - lo) * 0.08 || hi * 0.05; const base = o.fromZero ? 0 : Math.max(0, Math.min(lo, ...totals) - (hi - Math.min(lo, ...totals)) * 0.6);
+    const ticks = niceTicks(base, hi + pad, 5); const y0 = ticks[0], y1 = ticks[ticks.length - 1];
+    const Y = v => T + ph - (Math.max(v, y0) - y0) / (y1 - y0) * ph; const bw = pw / steps.length;
+    let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="loss bridge">`;
+    for (const t of ticks) g += `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" stroke="#e2e8f0"/><text x="${L - 6}" y="${Y(t) + 4}" font-size="11" text-anchor="end" fill="#64748b">${shortNum(t)}</text>`;
+    steps.forEach((s, i) => { const { a, b } = geo[i]; const x = L + bw * i + bw * 0.14, w = bw * 0.72; const top = Math.max(a, b), bot = Math.min(a, b);
+      const col = s.color || (s.kind === "total" ? "#334155" : s.value < 0 ? "#0e7490" : "#b91c1c");
+      g += `<rect x="${x.toFixed(1)}" y="${Y(top).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(1, Y(bot) - Y(top)).toFixed(1)}" fill="${col}"><title>${esc(s.label)}: ${fmt(s.value)}</title></rect>`;
+      g += `<text x="${x + w / 2}" y="${Y(top) - 4}" font-size="10.5" text-anchor="middle" fill="#0f172a">${s.kind === "total" ? shortNum(s.value) : (s.value > 0 ? "+" : "") + shortNum(s.value)}</text>`;
+      if (i < steps.length - 1) { const nx = L + bw * (i + 1) + bw * 0.14; g += `<line x1="${x + w}" x2="${nx}" y1="${Y(b)}" y2="${Y(b)}" stroke="#94a3b8" stroke-dasharray="3 2"/>`; }
+      const words = s.label.split(" "); let line = "", lines = []; for (const wd of words) { if ((line + " " + wd).trim().length > 15) { lines.push(line.trim()); line = wd; } else line += " " + wd; } lines.push(line.trim());
+      lines.slice(0, 4).forEach((ln, k) => (g += `<text x="${x + w / 2}" y="${H - B + 14 + k * 12}" font-size="10.5" text-anchor="middle" fill="#334155">${esc(ln)}</text>`)); });
+    if (o.yTitle) g += `<text x="12" y="${T + ph / 2}" font-size="11" fill="#475569" text-anchor="middle" transform="rotate(-90 12 ${T + ph / 2})">${esc(o.yTitle)}</text>`;
+    return g + `</svg>`;
+  }
+  /** Marginal abatement cost curve: width = tCO2e/yr, height = cost per t. */
+  function maccChart(items, o) {
+    o = o || {}; const W = 860, H = 320, L = 70, R = 12, T = 16, B = 46; const pw = W - L - R, ph = H - T - B;
+    const tot = items.reduce((a, m) => a + m.co2, 0) || 1; let lo = 0, hi = 0; items.forEach(m => { lo = Math.min(lo, m.mac); hi = Math.max(hi, m.mac); });
+    const ticks = niceTicks(lo, hi, 6); const y0 = ticks[0], y1 = ticks[ticks.length - 1]; const Y = v => T + ph - (v - y0) / (y1 - y0) * ph; const X = v => L + v / tot * pw;
+    let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="MACC">`;
+    for (const t of ticks) g += `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" stroke="${t === 0 ? "#475569" : "#e2e8f0"}"/><text x="${L - 6}" y="${Y(t) + 4}" font-size="11" text-anchor="end" fill="#64748b">${shortNum(t)}</text>`;
+    let x = 0; const gc = { G0: "#0369a1", G1: "#7c3aed", G2: "#be123c" };
+    items.forEach(m => { const x0 = X(x), x1 = X(x + m.co2); x += m.co2; const a = Math.min(0, m.mac), b = Math.max(0, m.mac);
+      g += `<rect x="${x0.toFixed(1)}" y="${Y(b).toFixed(1)}" width="${Math.max(1, x1 - x0 - 1).toFixed(1)}" height="${Math.max(1, Y(a) - Y(b)).toFixed(1)}" fill="${gc[m.gate] || "#475569"}" fill-opacity="${m.selected ? 0.95 : 0.35}" stroke="${m.selected ? "#0f172a" : "none"}" stroke-width="1.2"><title>${esc(m.id)} ${esc(m.desc)}\nMAC ${fmt(m.mac)} per tCO2e · ${fmt(m.co2, 1)} tCO2e/yr · ${m.gate}${m.selected ? " · SELECTED" : ""}</title></rect>`;
+      if (x1 - x0 > 22) g += `<text x="${(x0 + x1) / 2}" y="${m.mac < 0 ? Y(0) - 4 : Y(0) + 13}" font-size="10" text-anchor="middle" fill="#0f172a">${esc(m.id)}</text>`; });
+    g += `<text x="${L + pw / 2}" y="${H - 8}" font-size="11" text-anchor="middle" fill="#475569">Cumulative abatement, tCO₂e / yr (bar width)</text><text x="12" y="${T + ph / 2}" font-size="11" fill="#475569" text-anchor="middle" transform="rotate(-90 12 ${T + ph / 2})">${esc(cur())} per tCO₂e</text>`;
+    for (let v of niceTicks(0, tot, 6)) if (v <= tot) g += `<text x="${X(v)}" y="${H - B + 14}" font-size="10" text-anchor="middle" fill="#64748b">${shortNum(v)}</text>`;
+    return `<div class="legend"><span><i style="background:#0369a1"></i>G0 no GMP impact</span><span><i style="background:#7c3aed"></i>G1 change control</span><span><i style="background:#be123c"></i>G2 QRM + requalification</span><span><i style="background:#fff;border:1.5px solid #0f172a"></i>solid + outline = in optimal portfolio</span></div>` + g + `</svg>`;
+  }
+
+  /* ================================================================ XLSX reader (own minimal implementation) */
+  async function readXlsx(buf) {
+    const u8 = new Uint8Array(buf), dv = new DataView(buf); let eocd = -1;
+    for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) throw new Error("This file is not an .xlsx (ZIP end-of-central-directory record not found).");
+    const count = dv.getUint16(eocd + 10, true), cdOff = dv.getUint32(eocd + 16, true); const ent = {}; let p = cdOff; const td = new TextDecoder();
+    for (let k = 0; k < count; k++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) throw new Error("Corrupt ZIP central directory.");
+      const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nlen = dv.getUint16(p + 28, true), elen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), lho = dv.getUint32(p + 42, true);
+      ent[td.decode(u8.subarray(p + 46, p + 46 + nlen))] = { method, csize, lho }; p += 46 + nlen + elen + clen;
+    }
+    async function file(name) {
+      const e = ent[name]; if (!e) return null; const l = e.lho; if (dv.getUint32(l, true) !== 0x04034b50) throw new Error("Corrupt ZIP local header: " + name);
+      const start = l + 30 + dv.getUint16(l + 26, true) + dv.getUint16(l + 28, true); const data = u8.slice(start, start + e.csize);
+      if (e.method === 0) return td.decode(data); if (e.method !== 8) throw new Error("Unsupported ZIP compression method " + e.method);
+      const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return td.decode(await new Response(stream).arrayBuffer());
+    }
+    const dp = new DOMParser(); const xml = s => dp.parseFromString(s, "application/xml");
+    const byTag = (node, tag) => node.getElementsByTagNameNS("*", tag);
+    const wbx = await file("xl/workbook.xml"); if (!wbx) throw new Error("xl/workbook.xml not found – is this an Excel workbook?");
+    const relx = await file("xl/_rels/workbook.xml.rels"); const rel = {};
+    if (relx) for (const r of byTag(xml(relx), "Relationship")) rel[r.getAttribute("Id")] = r.getAttribute("Target");
+    const ssx = await file("xl/sharedStrings.xml"); const sst = [];
+    if (ssx) for (const si of byTag(xml(ssx), "si")) { let s = ""; for (const t of byTag(si, "t")) { if (t.parentNode && t.parentNode.localName === "rPh") continue; s += t.textContent; } sst.push(s); }
+    const RNS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+    const out = { sheets: {} };
+    for (const sh of byTag(xml(wbx), "sheet")) {
+      const name = sh.getAttribute("name"); const rid = sh.getAttributeNS(RNS, "id") || sh.getAttribute("r:id"); let tgt = rel[rid]; if (!tgt) continue;
+      tgt = tgt.startsWith("/") ? tgt.slice(1) : "xl/" + tgt.replace(/^\.\//, "");
+      const sx = await file(tgt); if (!sx) continue; const doc = xml(sx); const grid = [];
+      for (const row of byTag(doc, "row")) {
+        const rn = +row.getAttribute("r"); const vals = [];
+        for (const c of byTag(row, "c")) {
+          const ref = c.getAttribute("r") || ""; let col = 0; for (const ch of ref) { const cc = ch.charCodeAt(0); if (cc >= 65 && cc <= 90) col = col * 26 + cc - 64; else break; }
+          const t = c.getAttribute("t"); const vEl = byTag(c, "v")[0]; let v = null;
+          if (t === "s") v = vEl ? sst[+vEl.textContent] : null;
+          else if (t === "inlineStr") { const is = byTag(c, "is")[0]; v = is ? Array.from(byTag(is, "t")).map(x => x.textContent).join("") : null; }
+          else if (t === "str") v = vEl ? vEl.textContent : null;
+          else if (t === "b") v = vEl ? vEl.textContent === "1" : null;
+          else if (t === "e") v = null;
+          else v = vEl && vEl.textContent !== "" ? Number(vEl.textContent) : null;
+          vals[col - 1] = v;
+        }
+        grid[rn - 1] = vals;
+      }
+      const r1 = grid[0] || []; const headers = []; for (let j = 0; j < r1.length; j++) { const h = r1[j]; if (h === null || h === undefined || String(h).trim() === "") break; headers.push(String(h).trim()); }
+      const units = (grid[1] || []).slice(0, headers.length); const rows = [];
+      for (let i = 2; i < grid.length; i++) { const g = grid[i]; if (!g) continue; const r = []; for (let j = 0; j < headers.length; j++) r.push(g[j] === undefined ? null : g[j]); rows.push(r); }
+      out.sheets[name] = { headers, units, rows };
+    }
+    return out;
+  }
+
+  /* ================================================================ run pipeline */
+  function setProgress(f, txt) { const p = $("#progress"); p.classList.remove("hidden"); $("#progress i").style.width = Math.round(100 * Math.min(1, f)) + "%"; $("#progressTxt").textContent = txt || "Working…"; }
+  const hideProgress = () => $("#progress").classList.add("hidden");
+  function showErrors(b, name) {
+    const box = $("#errors"); const sheets = Object.keys(b.errors).sort();
+    box.innerHTML = `<h3>“${esc(name)}” was not loaded – ${sheets.reduce((a, s) => a + b.errors[s].length, 0)} problem(s) in ${sheets.length} sheet(s)</h3><div class="small">Fix the items below in the workbook and load it again. The data set already on screen has not been changed.</div>` +
+      sheets.map(s => `<div class="sh">${esc(s)}</div><ul>${b.errors[s].map(e => `<li>${esc(e)}</li>`).join("")}</ul>`).join("") +
+      (Object.keys(b.warnings).length ? `<div class="sh">Warnings</div><ul>${Object.entries(b.warnings).map(([s, a]) => a.map(w => `<li>${esc(s)}: ${esc(w)}</li>`).join("")).join("")}</ul>` : "") +
+      `<button class="btn light" type="button" id="errClose">Dismiss</button>`;
+    box.classList.remove("hidden"); $("#errClose").onclick = () => box.classList.add("hidden"); box.scrollIntoView({ block: "start" });
+  }
+  async function loadRaw(raw, name, isExample) {
+    if (S.busy) return; S.busy = true;
+    try {
+      setProgress(0.02, "Validating workbook…"); await new Promise(r => setTimeout(r, 0));
+      const b = UDI.buildModel(raw);
+      if (!b.ok) { hideProgress(); showErrors(b, name); return false; }
+      $("#errors").classList.add("hidden");
+      S.raw = raw; S.sourceName = name; S.isExample = isExample; S.build = b; S.M = b.model;
+      S.opts.day = null; S.opts.budget = null; S.opts.targetPct = null; S.opts.targetYear = null;
+      await computeAll();
+      return true;
+    } catch (e) { hideProgress(); $("#errors").innerHTML = `<h3>Could not process “${esc(name)}”</h3><p>${esc(e.message)}</p>`; $("#errors").classList.remove("hidden"); return false; }
+    finally { S.busy = false; }
+  }
+  async function computeAll(fromStage) {
+    const t0 = performance.now(); const M = S.M;
+    if (!fromStage) { S.V = UDI.vee(M); S.B = UDI.baseline(M, { period: S.opts.period }); }
+    if (!fromStage || fromStage === "dispatch") {
+      S.D = await UDI.dispatch(M, S.V.cleaned, { np1: S.opts.np1 }, (f, txt) => setProgress(0.05 + 0.9 * f, txt));
+      S.np1Cost = null;
+    }
+    S.HV = UDI.hvac(M, S.D, { exponent: S.opts.exponent });
+    S.RU = UDI.rules(M, S.V, S.D, S.HV);
+    S.MS = UDI.measures(M, S.RU, { shadow: S.opts.shadow, maxGate: S.opts.maxGate, budget: S.opts.budget });
+    S.port = S.opts.objective === "co2" ? S.MS.co2Opt : S.MS.npvOpt;
+    S.CB = UDI.carbon(M, S.D, S.MS, { portfolio: S.port, targetPct: S.opts.targetPct === null ? undefined : S.opts.targetPct, targetYear: S.opts.targetYear || undefined, includePressure: false });
+    S.elapsed = performance.now() - t0;
+    buildTrace(); renderAll(); hideProgress();
+  }
+  function renderAll() { renderBanner(); renderVEE(); renderBaseline(); renderDispatch(); renderHVAC(); renderRules(); renderMeasures(); renderCarbon(); renderTrace(); }
+  function renderBanner() {
+    const b = $("#banner"); const M = S.M;
+    b.className = "banner " + (S.isExample ? "example" : "user");
+    b.innerHTML = (S.isExample ? `<b>Worked example – synthetic data</b><span>A realistic but invented Cairo oral-solid-dose plant (24 months + 8,760 h). Load your own workbook to replace it.</span>` : `<b>Your data:</b><span>${esc(S.sourceName)}</span>`) +
+      `<span class="fp" title="FNV-1a hash of every value read from the workbook: the same data always gives the same ID">dataset ID ${esc(M.fingerprint)}</span><span class="fp">engine v${UDI.VERSION}</span><span class="fp">EF ${esc(M.site.grid_EF_version)} · tariff ${esc(M.site.tariff_version)}</span><span class="fp" id="elapsed">computed in ${(S.elapsed / 1000).toFixed(1)} s</span>` +
+      (S.V && S.V.summary.fail ? `<span style="color:#b91c1c;font-weight:700">⚠ ${S.V.summary.fail} data-health check(s) FAILED – see tab 01 before trusting the results</span>` : "");
+  }
+
+  /* ================================================================ 01 VEE */
+  function renderVEE() {
+    const V = S.V, M = S.M, H = M.hourly;
+    const st = s => pill(s.toUpperCase(), s);
+    let h = head("Data health — validation, estimation &amp; editing (VEE)", "row counts, time-axis gaps and duplicates, blanks (interpolated ≤ 6 h), negatives, spikes beyond 3σ of the hour-of-week profile, frozen meters (≥ 6 identical values while producing) and the hourly-vs-monthly-bill reconciliation. Every later number is computed on the validated series.", "P1 · VEE");
+    h += `<div class="kpis">${kpi("Checks passed", V.summary.pass, "of " + V.checks.length, "#15803d")}${kpi("Warnings", V.summary.warn, "flagged, analysis continues", "#a16207")}${kpi("Failures", V.summary.fail, V.summary.fail ? "fix before trusting results" : "none", V.summary.fail ? "#b91c1c" : "#15803d")}${kpi("Hourly rows", fmt(H.n), H.ts[0] + " → " + H.ts[H.n - 1])}${kpi("Monthly rows", M.monthly.length, M.monthly[0].month + " → " + M.monthly[M.monthly.length - 1].month)}</div>`;
+    h += `<div class="card"><h3>Check results</h3>${table([{ h: "Status", f: r => st(r.status) }, { h: "Check", k: "check" }, { h: "Column / scope", f: r => `<code>${esc(r.scope)}</code>` }, { h: "Result", f: r => esc(r.value) }, { h: "Rule", f: r => `<span class="small">${esc(r.rule)}</span>` }, { h: "Examples", f: r => `<span class="small">${esc(r.detail)}</span>` }], V.checks, { id: "veeTable" })}</div>`;
+    const rc = V.recon;
+    h += `<div class="grid2"><div class="card"><h3>Reconciliation: Σ hourly site electricity vs monthly bill</h3>${chartXY({ labels: rc.map(r => r.month.slice(2)), series: [{ name: "Residual %", type: "bar", color: "#0e7490", values: rc.map(r => 100 * r.res), d: 2 }], yFmt: v => v.toFixed(1) + "%", yTitle: "(Σhourly − bill)/bill", h: 250, w: 560 })}
+      ${table([{ h: "Month", k: "month" }, { h: "Σ hourly kWh", n: 1, f: r => fmt(r.hourly) }, { h: "Bill kWh", n: 1, f: r => fmt(r.bill) }, { h: "Residual", n: 1, f: r => pct(r.res, 2) }], rc)}</div>
+      <div class="card"><h3>Validated hourly site load (daily mean)</h3>${dailyChart()}<p class="small">Production days vs. idle days are visible as two load levels; the Eid holidays and the August shutdown show as dips.</p></div></div>`;
+    h += calc(`<div class="f">Gaps        : expected hours = (last − first)/1 h + 1 ; missing = expected − unique timestamps
+Estimation  : blank runs ≤ 6 h → linear interpolation x_i = x_a + (x_b − x_a)(i − a)/(b − a)
+Spike       : |x_t − μ_k| > 3·σ_k , k = (weekday, hour, production_flag)  (168 × 2 profiles)
+Flat-line   : ≥ 6 consecutive identical values while production_flag = 1
+Reconcile   : residual_m = (Σ_t∈m site_elec_kWe_actual − elec_kWh_m) / elec_kWh_m   (pass ≤ 2 %, warn ≤ 5 %)</div>
+      <p class="small">Spikes and flat-lines are flagged but not altered (an engineer decides); only blanks are estimated so that the optimiser has a value for every hour. Sources: ${srcA(UDI.SRC.oracle, "Oracle MDM VEE rules")} ${srcA(UDI.SRC.nist, "NISTIR 6994 (FDD residual tests)")}</p>`);
+    $("#tab-vee").innerHTML = h;
+  }
+  function dailyChart() {
+    const H = S.M.hourly, x = S.V.cleaned.site_elec_kWe_actual; const days = [], vals = []; let s = 0, c = 0, d0 = null;
+    for (let t = 0; t < H.n; t++) { const d = H.ts[t].slice(0, 10); if (d0 !== null && d !== d0) { days.push(d0.slice(5)); vals.push(s / c); s = 0; c = 0; } d0 = d; s += x[t]; c++; }
+    if (c) { days.push(d0.slice(5)); vals.push(s / c); }
+    return chartXY({ labels: days, series: [{ name: "Daily mean kW", type: "line", color: "#334155", values: vals, width: 1.2, dots: false }], zero: false, yTitle: "kW", h: 250, w: 560 });
+  }
+
+  /* ================================================================ 02 Baseline */
+  function renderBaseline() {
+    const B = S.B, M = S.M;
+    let h = head("Energy baseline — ISO 50006 regression", "monthly ordinary-least-squares models of electricity (vs CDD₁₈ and production) and gas (vs HDD₁₈ / production), with standard errors, t, p (own Student-t and F distributions), R², CV(RMSE), NMBE, acceptance gates (DOE 50001 Ready and LBNL M&V 2.0), CUSUM and the EnPI ratio of the reporting year.", "P2 · P3");
+    h += `<div class="ctl"><label>Baseline period <select id="selPeriod"><option value="first12">First 12 months = baseline year (report on the next 12)</option><option value="all">All months (in-sample check only)</option></select></label></div>`;
+    for (const key of ["elec", "gas"]) {
+      const o = B[key]; const title = key === "elec" ? "Electricity" : "Natural gas"; const unit = key === "elec" ? "kWh" : "MWh";
+      if (!o || o.error) { h += `<div class="card"><h3>${title}</h3><div class="warnbox">${esc(o ? o.error : "not computed")}</div></div>`; continue; }
+      const names = o.names.map(n => ({ intercept: "Intercept b0", cdd: "CDD₁₈ (K·day)", hdd: "HDD₁₈ (K·day)", prod: "Production (" + M.site.production_unit_label + ")", tavg: "T_avg (°C)" }[n] || n));
+      h += `<div class="card"><h3>${title}: ${esc(o.label)}</h3>${o.note ? `<div class="note">${esc(o.note)}</div>` : ""}
+        <div class="kpis">${kpi("R²", o.R2.toFixed(3), "adj. R² " + o.adjR2.toFixed(3))}${kpi("CV(RMSE)", pct(o.cvrmse, 2), "LBNL < 25%")}${kpi("NMBE", pct(o.nmbe, 3), "0 by construction in-sample")}${kpi("F-test p", pv(o.pF), "F = " + o.F.toFixed(1) + " (" + (o.k - 1) + ", " + o.df + ")")}${kpi("EnPI ratio", o.report.enpi.toFixed(3), (o.report.inSample ? "in-sample · " : "") + "actual ÷ adjusted baseline, " + o.report.months[0] + "→" + o.report.months[o.report.months.length - 1], o.report.enpi <= 1 ? "#15803d" : "#b91c1c")}${kpi("Savings vs baseline", fmt(o.report.savings) + " " + unit, pct(o.report.savings / o.report.adjusted, 1) + " of adjusted", "#15803d")}</div>
+        <div class="grid2"><div>${table([{ h: "Term", f: r => r.n }, { h: "Coefficient", n: 1, f: r => fmt(r.b, Math.abs(r.b) < 10 ? 4 : 2) }, { h: "Std error", n: 1, f: r => fmt(r.se, Math.abs(r.se) < 10 ? 4 : 2) }, { h: "t", n: 1, f: r => r.t.toFixed(2) }, { h: "p", n: 1, f: r => pv(r.p) }], o.beta.map((b, j) => ({ n: names[j], b, se: o.se[j], t: o.t[j], p: o.p[j] })))}
+        <h3 style="margin-top:12px">Acceptance gates</h3>${table([{ h: "Standard", k: "std" }, { h: "Test", k: "test" }, { h: "Value", n: 1, f: g => (g.fmt === "p" ? pv(g.value) : g.fmt === "pct" ? pct(g.value, 3) : g.fmt === "r" ? g.value.toFixed(3) : g.value) }, { h: "Result", f: g => pill(g.pass ? "PASS" : "FAIL", g.pass ? "pass" : "fail") }], o.gates)}</div>
+        <div>${chartXY({ labels: M.monthly.map(r => r.month.slice(2)), series: [{ name: "Actual " + unit, type: "bar", color: "#94a3b8", values: o.actual }, { name: "Baseline model", type: "line", color: key === "elec" ? "#0e7490" : "#c2410c", values: o.pred }], h: 250, w: 560, yTitle: unit, vline: o.fitMonths.length, vlineLabel: o.report.inSample ? "" : "reporting period →" })}
+        ${chartXY({ labels: M.monthly.map(r => r.month.slice(2)), series: [{ name: "CUSUM (actual − model), " + unit, type: "line", color: "#7c3aed", values: o.cusum }], h: 220, w: 560, zero: true, vline: o.fitMonths.length })}
+        <p class="small">CUSUM falling after the baseline year = the plant uses less than the model predicts for the same weather and output.</p></div></div>
+        ${calc(`<div class="f">β = (XᵀX)⁻¹ Xᵀy        X = [1, ${o.drivers.join(", ")}], n = ${o.n}, p = ${o.k}, df = ${o.df}
+SE_j = √(s²·[(XᵀX)⁻¹]_jj), s² = SSE/(n − p) = ${fmt(o.SSE / o.df, 2)}
+t_j = β_j / SE_j ;  p_j = I_{df/(df+t²)}(df/2, ½)                (regularised incomplete beta, own code)
+F = ((SST − SSE)/(p − 1)) / s² = ${o.F.toFixed(3)} ;  p_F = I_{df/(df+(p−1)F)}(df/2, (p−1)/2) = ${pv(o.pF)}
+R² = 1 − SSE/SST = 1 − ${fmt(o.SSE, 0)}/${fmt(o.SST, 0)} = ${o.R2.toFixed(4)}
+CV(RMSE) = √(SSE/(n − p)) / ȳ = ${fmt(Math.sqrt(o.SSE / o.df), 1)} / ${fmt(o.ybar, 1)} = ${pct(o.cvrmse, 3)}
+NMBE = Σ(y − ŷ)/((n − p)·ȳ) = ${o.nmbe.toExponential(2)}
+EnPI ratio = Σ actual / Σ adjusted baseline (reporting months) = ${fmt(o.report.actual)} / ${fmt(o.report.adjusted)} = ${o.report.enpi.toFixed(4)}
+Intensity: baseline ${fmt(o.intensity.base, 2)} → reporting ${fmt(o.intensity.report, 2)} ${unit} per ${esc(M.site.production_unit_label)}</div>
+<p class="small">Baseline months: ${o.fitMonths.join(", ")}. Sources: ${srcA(UDI.SRC.iso50001ready, "DOE 50001 Ready M&V protocol")} ${srcA(UDI.SRC.lbnlmv, "LBNL M&V 2.0 guidance")} ${srcA(UDI.SRC.cusum, "CUSUM")}. The t/F CDFs are implemented in this file (Numerical Recipes continued fraction) and cross-checked against SciPy (see BUILD_NOTES.md).</p>`)}</div>`;
+    }
+    $("#tab-baseline").innerHTML = h;
+    $("#selPeriod").value = S.opts.period;
+    $("#selPeriod").onchange = e => { S.opts.period = e.target.value; S.B = UDI.baseline(S.M, { period: S.opts.period }); buildTrace(); renderBaseline(); renderTrace(); };
+  }
+
+  /* ================================================================ 03 Dispatch */
+  const SYSCOL = { ch: "#0e7490", cp: "#6d28d9", bl: "#c2410c" };
+  function renderDispatch() {
+    const D = S.D, M = S.M, H = M.hourly, sc = 8760 / D.n; const T = D.total;
+    const sy = ["ch", "cp", "bl"].map(k => D.systems[k]);
+    let h = head("Optimal dispatch &amp; replay — the decision engine", "for every hour, the least-cost set of chillers, compressors and boilers and their load split that meets the measured demand (capacity after ECWT derating, min load, start-up cost, min up/down time, optional N+1). Then the year is replayed: measured actual → model of what actually ran → optimum, in money and tCO₂e.", "P4 · P6 · P7 · MILP (exact)");
+    const anyCal = sy.filter(s => s.calib && s.calib.cvrmse > 0.15);
+    h += anyCal.length ? `<div class="warnbox"><b>Calibration warning:</b> ${anyCal.map(s => esc(s.sys.name) + " CV(RMSE) " + pct(s.calib.cvrmse)).join(", ")} &gt; 15%. The optimum is only as good as the calibrated model — fix equipment curves before using these savings.</div>` : `<div class="okbox"><b>Calibration OK:</b> the equipment model reproduces the measured power of what actually ran within CV(RMSE) ≤ 15% for every system (table below), so the gap is a property of the decisions, not of the model.</div>`;
+    h += `<div class="kpis">${kpi("Operational gap / yr", money(T.gapC * sc), pct(T.gapPct) + " of modelled utility-plant cost", "#b91c1c")}${kpi("Electricity gap", fmt(T.gapElecKWh * sc) + " kWh", "chillers + compressed air")}${kpi("Gas gap", fmt(T.gapGasKWh * sc / 1000, 0) + " MWh", "boilers")}${kpi("CO₂e gap", fmt(T.gapCO2 * sc, 1) + " t", "location-based")}${kpi("+ Pressure scenario", money(D.pressure.savedC * sc), fmt(D.pressure.savedKWh * sc) + " kWh (G0, separate)", "#6d28d9")}${kpi("Replay time", (S.elapsed / 1000).toFixed(1) + " s", fmt(D.n) + " h × 3 systems")}</div>`;
+    h += `<div class="ctl"><label>N+1 online reserve (chillers) <select id="selNp1"><option value="workbook">From workbook (${M.chillers.some(c => c.np1) ? "Y" : "N"})</option><option value="force">Force ON</option><option value="off">Force OFF</option></select></label>
+      <label><input type="checkbox" id="chkPressure" ${S.opts.showPressure ? "checked" : ""}> show compressed-air pressure reduction (${D.pressure.info.pcur}→${D.pressure.info.pmin} bar) in the bridge</label>
+      <button class="btn light" type="button" id="btnNp1">Price the N+1 policy</button><span id="np1Out" class="small">${S.np1Cost ? np1Text(S.np1Cost) : ""}</span></div>`;
+    // calibration + annual table
+    const rows = sy.map(s => ({ s, name: s.sys.name, unit: s.sys.carrier === "gas" ? "kWh gas" : "kWe", meas: s.tot.meas * sc, model: s.tot.model * sc, opt: s.tot.opt * sc, gap: s.tot.gapKWh * sc, gapC: s.tot.gapC * sc, co2: s.tot.gapCO2 * sc, cv: s.calib ? s.calib.cvrmse : null, bias: s.calib ? s.calib.bias : null, starts: s.r.starts, actStarts: s.actStarts, method: s.r.method }));
+    h += `<div class="card"><h3>Annual replay by system</h3>${table([{ h: "System", f: r => `<b style="color:${SYSCOL[r.s.sys.key]}">${esc(r.name)}</b>` }, { h: "Calib. CV(RMSE)", n: 1, f: r => (r.cv === null ? "n/a" : pct(r.cv, 1) + " " + pill(r.cv <= 0.15 ? "OK" : "HIGH", r.cv <= 0.15 ? "pass" : "fail")) }, { h: "Bias", n: 1, f: r => pct(r.bias, 1) }, { h: "Measured kWh", n: 1, f: r => fmt(r.meas) }, { h: "Modelled actual", n: 1, f: r => fmt(r.model) }, { h: "Optimal", n: 1, f: r => fmt(r.opt) }, { h: "Gap kWh", n: 1, f: r => fmt(r.gap) }, { h: "Gap %", n: 1, f: r => pct(r.gap / r.model) }, { h: "Gap " + cur(), n: 1, f: r => fmt(r.gapC) }, { h: "Gap tCO₂e", n: 1, f: r => fmt(r.co2, 1) }, { h: "Same-units gap " + cur(), n: 1, f: r => fmt(r.s.tot.splitGapC * sc) }, { h: "Starts act → opt", n: 1, f: r => fmt(r.actStarts) + " → " + fmt(r.starts) }], rows, { id: "dispTable" })}<p class="small">Units: chillers and compressors in kWh electricity, boilers in kWh gas (GCV). “Modelled actual” = the same equipment model run on the units that actually ran (from the *_on_actual columns) with the site’s actual load-sharing rule; comparing it with “Optimal” removes model error from the saving.</p><p class="small"><b>Read the gap in two parts.</b> “Same-units gap” (better load split only) keeps exactly the units that ran and only shares the load better (no policy change). The rest of the gap comes from running fewer / different units. Before booking that part, confirm the plant does not require those units on line: e.g. a <b>hot-standby boiler</b> for GMP steam security or a spare chiller (use the N+1 switch). For a mandatory standby unit, book only the “same-units” figure.</p></div>`;
+    // bridge
+    const pr = S.opts.showPressure ? D.pressure.savedC * sc : 0;
+    const steps = [{ label: "Measured actual", value: T.measC * sc, kind: "total", color: "#475569" }, { label: "Model residual (calibration)", value: (T.modelC - T.measC) * sc, kind: "delta", color: "#94a3b8" }, { label: "Modelled actual", value: T.modelC * sc, kind: "total", color: "#334155" }];
+    for (const s of sy) steps.push({ label: s.sys.name + " gap", value: -s.tot.gapC * sc, kind: "delta", color: SYSCOL[s.sys.key] });
+    steps.push({ label: "Optimal dispatch", value: T.optC * sc, kind: "total", color: "#0f766e" });
+    if (S.opts.showPressure) { steps.push({ label: "Pressure −1 bar (scenario)", value: -pr, kind: "delta", color: "#a78bfa" }); steps.push({ label: "Optimal + pressure", value: (T.optC - D.pressure.savedC) * sc, kind: "total", color: "#115e59" }); }
+    h += `<div class="card"><h3>Annual loss bridge, ${esc(cur())} / yr (utility plant: chillers + compressed air + boilers)</h3>${waterfall(steps, { yTitle: cur() + " / yr" })}<p class="small">Vertical axis does not start at zero, so that the gaps are readable. Grey residual = measured minus modelled (model error, not a saving).</p></div>`;
+    // monthly
+    const months = sy[0].months.map(m => m.month);
+    h += `<div class="card"><h3>Monthly gap by system, ${esc(cur())}</h3>${chartXY({ labels: months.map(m => m.slice(2)), stack: true, series: sy.map(s => ({ name: s.sys.name, type: "bar", color: SYSCOL[s.sys.key], values: s.months.map(m => m[s.ref + "C"] - m.optC) })), yTitle: cur(), h: 240 })}
+      ${table([{ h: "Month", k: "m" }, { h: "Measured " + cur(), n: 1, f: r => fmt(r.meas) }, { h: "Modelled actual", n: 1, f: r => fmt(r.model) }, { h: "Optimal", n: 1, f: r => fmt(r.opt) }, ...sy.map(s => ({ h: s.sys.key === "ch" ? "Chillers gap" : s.sys.key === "cp" ? "Air gap" : "Boilers gap", n: 1, f: r => fmt(r[s.sys.key]) })), { h: "Total gap", n: 1, f: r => fmt(r.gap) }, { h: "tCO₂e", n: 1, f: r => fmt(r.co2, 1) }],
+        months.map((m, i) => { const o = { m, meas: 0, model: 0, opt: 0, gap: 0, co2: 0 }; for (const s of sy) { const x = s.months[i]; o.meas += x.measC; o.model += x[s.ref + "C"]; o.opt += x.optC; o[s.sys.key] = x[s.ref + "C"] - x.optC; o.gap += o[s.sys.key]; o.co2 += (x[s.ref] - x.opt) * s.ef; } return o; }).concat([{ _cls: "tot", m: "Total", meas: T.measC, model: T.modelC, opt: T.optC, ch: D.systems.ch.tot.gapC, cp: D.systems.cp.tot.gapC, bl: D.systems.bl.tot.gapC, gap: T.gapC, co2: T.gapCO2 }]))}</div>`;
+    // gantt
+    const days = []; for (let t = 0; t < H.n; t += 24) days.push(H.ts[t].slice(0, 10));
+    if (!S.opts.day) S.opts.day = D.topHours.length ? D.topHours[0].ts.slice(0, 10) : days[0];
+    h += `<div class="card"><h3>24-hour plan: which units run (actual vs optimal)</h3><div class="ctl"><label>Day <input type="date" id="dayPick" min="${days[0]}" max="${days[days.length - 1]}" value="${S.opts.day}"></label><span class="small">Cell = part-load ratio %; colour depth ∝ PLR. Bottom row: binding constraints of the optimal plan.</span></div><div id="ganttBox">${gantt(S.opts.day)}</div></div>`;
+    // top hours
+    h += `<div class="card"><h3>Top 20 hours by gap (all three systems)</h3>${table([{ h: "#", f: r => r.i }, { h: "Hour", f: r => `<code>${esc(r.ts)}</code>` }, { h: "Gap " + cur(), n: 1, f: r => fmt(r.gap, 1) }, { h: "Why (actual → optimal)", f: r => r.reasons.map(x => `<div>${esc(x.text)} <span class="small">(${fmt(x.gap, 1)})</span></div>`).join("") }], D.topHours.map((x, i) => Object.assign({ i: i + 1 }, x)))}</div>`;
+    // calculation
+    const ch = D.systems.ch, conv = sy.map(s => `${s.sys.name}: ${s.r.conv.map(c => c.id + (c.convex ? " convex" : " NON-convex")).join(", ")} → ${s.r.method === "greedy" ? "marginal-cost greedy, 1% PLR steps (exact for convex curves)" : "exhaustive 1% grid enumeration"}`).join("\n");
+    h += calc(`<div class="okbox"><b>Exact: enumeration + DP (equivalent to the MILP unit-commitment optimum for this model).</b> Hour by hour every on/off combination is enumerated and its least-cost load split computed; a Viterbi dynamic programme over the ${fmt(D.n)} hours then adds start-up costs and minimum up/down times. Because hours interact only through the on/off state, this is the global optimum of the MILP min Σ_t[π_t·ΣP_u,t + Σ c_su·su_u,t] s.t. demand, capacity, min-load, N+1 and up/down constraints, at 1% PLR resolution. An independent check with SciPy/HiGHS MILP on three sample days is in BUILD_NOTES.md.</div>
+<div class="f">Chiller   ECWT_u,t = max(min_ECWT, WB_t + approach_u)       f = 1 + coeff_u·(ECWT − ref_ECWT_u)
+          CapA_u,t = Cap_u·(1 − ${M.site.chiller_cap_derate_per_K}·max(0, ECWT − ref))     PLR = max(Q/CapA, min_PLR)
+          P_u,t(Q) = (CapA/COP_ref)·(a + b·PLR + c·PLR²)·f       (EnergyPlus EIR form; = (Q/COP_ref)·EIR(PLR)·f with EIR = EIRFPLR/PLR)
+Compressor Fixed: P = unload + (full − unload)·Q/flow      VSD: P = full·(a + b·max(Q/flow, min_frac))
+          pressure scenario: P × (1 − ${M.site.pressure_power_pct_per_bar}%·Δbar), leaks × (p_min+1.013)/(p_cur+1.013)
+Boiler    fuel = Q/η(PLR) (η interpolated 25/50/75/100%) ; below turndown: fuel = fuel_min·(L + (1 − L)·Q/Q_min), L = ${M.site.boiler_cycling_loss}
+Cost      π_t from 02_Tariff (first matching row) ; gas ${fmt(M.site.gas_price_per_MWh)} ${esc(cur())}/MWh ; CO₂ = kWh × EF
+N+1       Σ_on CapA − max_on CapA ≥ demand (if any chiller row says Y, or forced)
+DP        state per unit = (on, hours on ≤ UT) or (off, hours off ≤ DT); chillers ${fmt(ch.r.NS)} states × ${ch.r.M} combinations per hour</div>
+<div class="f">${esc(conv)}</div>
+<p class="small">Pressure scenario: header ${D.pressure.info.pcur} → ${D.pressure.info.pmin} bar, leak flow ${fmt(D.pressure.info.leakFlow, 2)} → ${fmt(D.pressure.info.leakNew, 2)} m³/min, power factor ${D.pressure.info.pFactor.toFixed(3)}. Hours with unmet load: ${sy.map(s => s.sys.name + " " + s.r.unmetHours).join(", ")}. Hours where up/down rules had to be relaxed: ${sy.map(s => s.r.relaxed).join("/")}. Demand charge (${fmt(M.tariff.demandCharge, 2)} ${esc(cur())}/kW·month) is not part of the hourly objective. Sources: ${srcA(UDI.SRC.eplus, "EnergyPlus chiller EIR model")} ${srcA(UDI.SRC.doeair, "DOE compressed-air sourcebook")} ${srcA(UDI.SRC.atlas, "Atlas Copco (7%/bar)")} ${srcA(UDI.SRC.lbnl57260, "LBNL-57260 (boilers)")} ${srcA(UDI.SRC.highs, "HiGHS (cross-check solver)")}</p>`);
+    $("#tab-dispatch").innerHTML = h;
+    $("#selNp1").value = S.opts.np1;
+    $("#selNp1").onchange = async e => { if (S.busy) return; S.busy = true; S.opts.np1 = e.target.value; try { await computeAll("dispatch"); } finally { S.busy = false; } };
+    $("#chkPressure").onchange = e => { S.opts.showPressure = e.target.checked; S.CB = UDI.carbon(S.M, S.D, S.MS, { portfolio: S.port, targetPct: S.opts.targetPct === null ? undefined : S.opts.targetPct, targetYear: S.opts.targetYear || undefined, includePressure: false }); buildTrace(); renderDispatch(); renderCarbon(); renderTrace(); };
+    $("#dayPick").onchange = e => { if (!e.target.value) return; S.opts.day = e.target.value; $("#ganttBox").innerHTML = gantt(S.opts.day); };
+    $("#btnNp1").onclick = async () => {
+      if (S.busy) return; S.busy = true; $("#np1Out").textContent = "computing…"; await new Promise(r => setTimeout(r, 20));
+      try {
+        const base = S.D.systems.ch; const sysAlt = UDI.makeSystems(S.M, S.V.cleaned, { np1: base.sys.np1 ? "off" : "force" }).chillers; const r = UDI.commit(sysAlt, S.D.price);
+        let kwh = 0, c = 0; for (let t = 0; t < S.D.n; t++) { kwh += r.optTot[t]; c += r.optTot[t] * S.D.price[t]; }
+        S.np1Cost = { enforced: base.sys.np1, baseKWh: base.tot.opt, baseC: base.tot.optC, altKWh: kwh, altC: c, unmet: r.unmetHours };
+        $("#np1Out").innerHTML = np1Text(S.np1Cost); buildTrace(); renderTrace();
+      } finally { S.busy = false; }
+    };
+  }
+  function np1Text(x) {
+    const sc = 8760 / S.D.n; const withC = x.enforced ? x.baseC : x.altC, withoutC = x.enforced ? x.altC : x.baseC; const withK = x.enforced ? x.baseKWh : x.altKWh, withoutK = x.enforced ? x.altKWh : x.baseKWh;
+    return `<b>N+1 online reserve costs ${money((withC - withoutC) * sc)}/yr</b> (${fmt((withK - withoutK) * sc)} kWh, ${fmt((withK - withoutK) * sc * S.M.site.grid_EF_tCO2_per_MWh / 1000, 1)} tCO₂e) versus the optimum without it${x.unmet ? ` · ${x.unmet} h could not meet N+1` : ""}. Use this number in the QA/engineering discussion of the redundancy policy.`;
+  }
+  function gantt(day) {
+    const D = S.D, H = S.M.hourly; let t0 = -1; for (let t = 0; t < H.n; t++) if (H.ts[t].startsWith(day)) { t0 = t; break; }
+    if (t0 < 0) return `<div class="note">Day ${esc(day)} is not in the hourly data.</div>`;
+    const hrs = []; for (let t = t0; t < Math.min(H.n, t0 + 24); t++) hrs.push(t);
+    let out = `<div class="small" style="margin-bottom:6px">${esc(day)} · outdoor ${fmt(Math.min(...hrs.map(t => S.V.cleaned.outdoor_DB_C[t])), 1)}–${fmt(Math.max(...hrs.map(t => S.V.cleaned.outdoor_DB_C[t])), 1)} °C DB · production hours ${hrs.filter(t => H.prod[t]).length} · day gap ${money(hrs.reduce((a, t) => a + D.gapH[t], 0))}</div><div class="sysrow">`;
+    for (const k of ["ch", "cp", "bl"]) {
+      const s = D.systems[k], sys = s.sys, K = sys.k, col = SYSCOL[k];
+      const cell = (on, plr) => (on ? `<td class="c" style="background:${col};opacity:${(0.35 + 0.65 * Math.min(1, plr)).toFixed(2)}" title="PLR ${(100 * plr).toFixed(0)}%">${Math.round(100 * plr)}</td>` : `<td class="c off">·</td>`);
+      let g = `<div><div style="font-weight:650;color:${col};margin:4px 0">${esc(sys.name)}</div><div class="tw"><table class="gantt"><tr><th></th>${hrs.map(t => `<th>${String(H.h[t]).padStart(2, "0")}</th>`).join("")}</tr>`;
+      g += `<tr><td class="u">demand</td>${hrs.map(t => `<td class="b">${shortNum(sys.demand[t])}</td>`).join("")}</tr>`;
+      for (const [lab, maskA, Q] of [["ACTUAL", s.actMask, s.actQ], ["OPTIMAL", s.r.maskT, s.r.optQ]]) {
+        g += `<tr><td class="u" style="font-weight:700;color:${lab === "ACTUAL" ? "#b45309" : "#0f766e"}">${lab}</td><td colspan="24"></td></tr>`;
+        for (let u = 0; u < K; u++) g += `<tr><td class="u">${esc(sys.units[u].id)}</td>${hrs.map(t => cell(maskA[t] & (1 << u), Q[t * K + u] / sys.cap(u, t))).join("")}</tr>`;
+      }
+      g += `<tr><td class="u">binding</td>${hrs.map(t => { const b = UDI.bindingAt(s, t); return `<td class="b" title="${esc(b.join("; "))}">${esc(b.map(x => x.startsWith("capacity") ? "C" : x.startsWith("N+1") ? "N" : x.startsWith("min up") ? "U" : x.includes("below") ? "m" : x.includes("full") ? "F" : "").join(""))}</td>`; }).join("")}</tr>`;
+      g += `<tr><td class="u">gap ${esc(cur())}</td>${hrs.map(t => `<td class="b">${s.sys.hasOn ? Math.round((s.actP[t] - s.r.optTot[t]) * s.pArr[t]) : ""}</td>`).join("")}</tr></table></div></div>`;
+      out += g;
+    }
+    return out + `</div><p class="small">Binding codes: C = capacity (fewest units that can carry the load), N = N+1 reserve, U = minimum up/down time or start-up cost keeps a unit on/off, m = a running unit below its minimum load (false loading / cycling), F = unit at full capacity. Hover a cell for details.</p>`;
+  }
+
+  /* ================================================================ 04 HVAC */
+  function renderHVAC() {
+    const HV = S.HV, M = S.M;
+    let h = head("HVAC setback — GMP-constrained", "fan-power saving when zones with a <b>validated at-rest state</b> drop to that air-change rate in non-production hours (affinity law P₂ = P₁·(ACH₂/ACH₁)ⁿ), the saving from running at the validated operational minimum, and the shadow cost of each zone’s minimum-ACH constraint in money per ACH per year.", "P5 · P8 · GMP gates");
+    h += `<div class="ctl"><label>Fan-law exponent n <select id="selExp"><option value="3">3 — cube law (theoretical, upper bound)</option><option value="2.5">2.5 — partial static pressure</option><option value="2">2 — high fixed static (HEPA, ΔP control)</option><option value="1.7">1.7 — ISPE 2021 measured example (50% flow → 30% power)</option></select></label></div>`;
+    h += `<div class="kpis">${kpi("Setback saving", fmt(HV.tot.setKWh) + " kWh/yr", money(HV.tot.setC) + " · " + fmt(HV.tot.setCO2, 1) + " tCO₂e", "#15803d")}${kpi("Run at validated min (op.)", fmt(HV.tot.minOpKWh) + " kWh/yr", money(HV.tot.minOpC) + " · G1 change control")}${kpi("Non-production hours", fmt(HV.nonProd), fmt(HV.starts) + " restarts/yr (recovery time deducted)")}${kpi("Zones with validated at-rest", M.zones.filter(z => isNum(z.achRest)).length + " / " + M.zones.length, "others need QRM + requalification (G2)")}</div>`;
+    const zt = HV.rows.reduce((a, r) => ({ fan: a.fan + r.z.fan, flow: a.flow + r.flow }), { fan: 0, flow: 0 });
+    const zrows = HV.rows.concat([{ _cls: "tot", total: true, fan: zt.fan, flow: zt.flow, setKWh: HV.tot.setKWh, setC: HV.tot.setC, minOpKWh: HV.tot.minOpKWh }]);
+    h += `<div class="card"><h3>Zones</h3>${table([
+      { h: "Zone", f: r => (r.total ? "<b>Total</b>" : `<b>${esc(r.z.id)}</b><div class="small">${esc(r.z.ahu)}</div>`) },
+      { h: "Grade", f: r => (r.total ? "" : esc(r.z.grade)) },
+      { h: "Flow m³/s", n: 1, f: r => fmt(r.flow, 2) },
+      { h: "SFP kW/(m³/s)", n: 1, f: r => (r.total ? "" : fmt(r.sfp, 2)) },
+      { h: "ACH op / min / rest", n: 1, f: r => (r.total ? "" : `${r.z.achCur} / ${r.z.achMin} / ${r.hasRest ? r.z.achRest : "—"}`) },
+      { h: "Fan kW → setback kW", n: 1, f: r => (r.total ? fmt(r.fan, 1) : r.hasRest ? `${fmt(r.z.fan, 1)} → ${fmt(r.pRest, 1)}` : fmt(r.z.fan, 1)) },
+      { h: "Setback h/yr", n: 1, f: r => (r.total ? "" : r.hasRest ? fmt(r.hours) : "—") },
+      { h: "Setback kWh/yr", n: 1, f: r => (r.total || r.hasRest ? fmt(r.setKWh) : `<span class="small">no validated at-rest state → G2, 0 booked</span>`) },
+      { h: cur() + "/yr", n: 1, f: r => fmt(r.setC) },
+      { h: "Gate", f: r => (r.total ? "" : pill(r.gate, r.gate)) },
+      { h: "Run at min op. kWh/yr", n: 1, f: r => fmt(r.minOpKWh) },
+      { h: "Shadow cost " + cur() + " per ACH·yr", n: 1, f: r => (r.total ? "" : `<b>${fmt(r.shadow)}</b>`) }], zrows, { id: "hvacTable" })}</div>`;
+    h += `<div class="grid2"><div class="card"><h3>Shadow cost of the minimum-ACH constraint</h3>${chartXY({ labels: HV.rows.map(r => r.z.id.split(" ")[0]), series: [{ name: cur() + " per ACH per year", type: "bar", color: "#7c3aed", values: HV.rows.map(r => r.shadow) }], h: 250, w: 560 })}
+      <p>The shadow cost is what one air change per hour of the <i>validated minimum</i> costs the site every year. In a QA discussion it turns “can we lower the ACH?” into a number: e.g. lowering ${esc(HV.rows.slice().sort((a, b) => b.shadow - a.shadow)[0].z.id)} by 1 ACH (after QRM, recovery-time and particle data justify it) is worth about ${money(HV.rows.slice().sort((a, b) => b.shadow - a.shadow)[0].shadow)} per year — weigh that against the requalification cost.</p></div>
+      <div class="card"><h3>GMP logic</h3><ul class="small"><li><b>Hard constraints, never traded for cost:</b> ACH ≥ validated minimum of the active state; switching off is not an option (${srcA(UDI.SRC.eca, "ECA")}); pressure cascade unchanged.</li><li><b>G1</b> (change control): zones with a validated at-rest state; transition back to operation starts the validated recovery time before production.</li><li><b>G2</b> (QRM + requalification): zones without a validated at-rest state — shown, never booked automatically.</li><li>Static-pressure caveat: HEPA filters and pressure control add a fixed pressure component, so real savings are below the cube law; choose n = 2 or 1.7 to see a conservative figure.</li></ul></div></div>`;
+    h += calc(`<div class="f">Flow V̇ = ACH·Vol/3600 (m³/s) ; SFP = P_fan / V̇
+Setback hours = non-production hours − restarts × recovery_time_h            (non-production from 04_Hourly production_flag unless given)
+P_rest = P_fan·(ACH_rest/ACH_op)^n ;  kWh = (P_fan − P_rest)·setback hours ;  price = mean tariff of non-production hours = ${fmt(HV.pNP, 3)} ${esc(cur())}/kWh
+Run-at-min: kWh = P_fan·(1 − (ACH_min/ACH_op)^n)·operating hours
+Shadow cost = ∂(annual fan cost)/∂ACH at ACH_min = n·P_fan·ACH_min^(n−1)/ACH_op^n · operating hours · price   [${esc(cur())} per ACH per year]
+n = ${HV.exponent}</div><p class="small">Sources: ${srcA(UDI.SRC.affinity, "Affinity laws")} ${srcA(UDI.SRC.ispe2021, "ISPE 2021 cleanroom design (ISO 14644-16)")} ${srcA(UDI.SRC.ispe2023, "ISPE 2023 ACH reduction case")} ${srcA(UDI.SRC.eca, "ECA – switching ventilation off")}</p>`);
+    $("#tab-hvac").innerHTML = h;
+    $("#selExp").value = String(S.opts.exponent);
+    $("#selExp").onchange = e => { S.opts.exponent = +e.target.value; S.HV = UDI.hvac(S.M, S.D, { exponent: S.opts.exponent }); buildTrace(); renderHVAC(); renderTrace(); };
+  }
+
+  /* ================================================================ 05 Rules */
+  function renderRules() {
+    const RU = S.RU, M = S.M; const sc = 1;
+    const unit = r => (r.carrier === "gas" ? "kWh gas" : r.carrier === "water" ? "m³" : "kWh");
+    const tot = RU.list.reduce((a, r) => a + (r.typC || 0), 0);
+    let h = head("Best-practice gaps — pharma utilities rule library", "each rule computes a KPI from your data, compares it with a published benchmark band, flags the status, and estimates a low / typical / high saving with the formula shown. GMP gate tells you what approval the fix needs. Savings overlap with each other and with tab 3 — they are a screening list, not additive.", "Rule library");
+    h += `<div class="kpis">${kpi("Rules evaluated", RU.list.length, "")}${kpi("Gaps / opportunities", RU.list.filter(r => /gap|poor|opportunity/.test(r.status)).length, "")}${kpi("Σ typical (not additive)", money(tot), "screening only")}${kpi("Avg electricity price", fmt(RU.pAvg, 3) + " " + cur() + "/kWh", "load-weighted from tariff")}</div>`;
+    h += `<div class="card">${table([{ h: "ID", f: r => `<code>${esc(r.id)}</code>` }, { h: "Rule", f: r => `<b>${esc(r.name)}</b>` + calc(`<div class="f">${esc(r.formula)}</div><div class="small">Sources: ${r.src.length ? r.src.map(u => srcA(u)).join(" ") : "our inference — no published benchmark"}</div>`, "formula") }, { h: "KPI (your data)", f: r => esc(r.kpiTxt) }, { h: "Benchmark band", f: r => `<span class="small">${esc(r.band)}</span>` }, { h: "Status", f: r => pill(r.status, r.status) }, { h: "Saving low / typ / high", n: 1, f: r => (r.typ ? `${shortNum(r.low)} / <b>${shortNum(r.typ)}</b> / ${shortNum(r.high)} <span class="small">${unit(r)}</span>` : "—") }, { h: "Typ. " + cur() + "/yr", n: 1, f: r => (r.typC ? fmt(r.typC) : "—") }, { h: "Typ. tCO₂e", n: 1, f: r => (r.co2 ? fmt(r.co2, 1) : "—") }, { h: "Gate", f: r => pill(r.gate.split("/")[0], r.gate.split("/")[0]) }], RU.list, { id: "rulesTable" })}</div>`;
+    h += calc(`<p class="small">Money = saving × price of the carrier: electricity at the load-weighted tariff average ${fmt(RU.pAvg, 3)} ${esc(cur())}/kWh, gas ${fmt(M.site.gas_price_per_MWh)} ${esc(cur())}/MWh, water ${fmt(M.site.water_price_per_m3, 2)} ${esc(cur())}/m³. CO₂ = typical saving × EF. Annual references: chillers ${fmt(RU.refs.chK)} kWh, compressors ${fmt(RU.refs.cpK)} kWh, boiler gas ${fmt(RU.refs.gasK)} kWh, heat delivered ${fmt(RU.refs.heatK)} kWh, cooling ${fmt(RU.refs.coolK)} kWh_th. Benchmark notes: kW/TR bands are for chillers only (pumps and towers excluded); the BEE India pharma bands come from MSME plants (${srcA(UDI.SRC.bee, "BEE")}).</p>`);
+    $("#tab-rules").innerHTML = h;
+  }
+
+  /* ================================================================ 06 Measures */
+  function renderMeasures() {
+    const MS = S.MS, M = S.M, P = S.port; const sel = new Set(P.ids);
+    const items = MS.list.filter(m => m.mac !== null && m.co2 > 0).map(m => Object.assign({}, m, { selected: sel.has(m.id) })).sort((a, b) => a.mac - b.mac);
+    let h = head("Measures, MACC &amp; portfolio", "annualised cost with CRF = r(1+r)ⁿ/((1+r)ⁿ−1), marginal abatement cost per tCO₂e, NPV, and the exact 0/1 portfolio that maximises NPV (or tCO₂e with NPV ≥ 0) within the annual capex budget, exclusive groups, ‘requires’ links and the GMP gates you allow.", "MACC · portfolio MILP");
+    h += `<div class="ctl"><label>Objective <select id="selObj"><option value="npv">Maximise NPV</option><option value="co2">Pareto: maximise tCO₂e with NPV ≥ 0</option></select></label>
+      <label>Allowed GMP gates <select id="selGate"><option value="G2">G0 + G1 + G2</option><option value="G1">G0 + G1 only</option><option value="G0">G0 only</option></select></label>
+      <label>Capex budget <input type="number" id="inBudget" step="100000" min="0" style="width:130px" value="${MS.budget}"> ${esc(cur())}</label>
+      <label><input type="checkbox" id="chkShadow" ${S.opts.shadow ? "checked" : ""}> include shadow carbon price (${fmt(M.site.shadow_CO2_price_per_t)} ${esc(cur())}/t) in NPV</label></div>`;
+    const brute = S.opts.objective === "co2" ? MS.co2Brute : MS.npvBrute; const same = brute && brute.ids.join(",") === P.ids.join(",");
+    h += `<div class="kpis">${kpi("Portfolio NPV", money(P.npv), P.ids.length + " measures", "#15803d")}${kpi("Capex", money(P.capex), "budget " + money(MS.budget))}${kpi("Abatement", fmt(P.co2, 1) + " tCO₂e/yr", fmt(P.kwh) + " kWh · " + fmt(P.gas) + " MWh gas")}${kpi("Annual benefit", money(P.benefit), "energy + water − opex change")}${kpi("Optimality proof", same ? "✓ proven optimal" : brute ? "✗ mismatch" : "B&amp;B only", brute ? `exhaustive search = branch-and-bound · B&B ${fmt(P.nodes)} nodes · 2^${MS.cand.length} = ${fmt(brute.total)} subsets (${fmt(brute.feasibleCount)} feasible)` : "", same ? "#15803d" : "#b91c1c")}</div>`;
+    h += `<div class="card"><h3>Marginal abatement cost curve (sorted by ${esc(cur())}/tCO₂e)</h3>${maccChart(items)}<p class="small">Measures with negative cost pay for themselves. MACC is a display; the selection is made by the portfolio optimiser below (it handles budget, exclusivity and dependencies that a MACC cannot). Measures that increase CO₂ or save none are listed in the table but not drawn.</p></div>`;
+    h += `<div class="card"><h3>Measures</h3>${table([{ h: "", f: m => (sel.has(m.id) ? "✔" : m.allowed ? "" : "⊘") }, { h: "ID", f: m => `<code>${esc(m.id)}</code>` }, { h: "Measure", f: m => `${esc(m.desc)}<div class="small">${esc(m.system)}${m.excl ? " · group " + esc(m.excl) : ""}${m.req ? " · requires " + esc(m.req) : ""}</div>` }, { h: "Capex", n: 1, f: m => fmt(m.capex) }, { h: "Δ energy+water " + cur() + "/yr", n: 1, f: m => fmt(m.dE) }, { h: "Δ opex", n: 1, f: m => fmt(m.opex) }, { h: "tCO₂e/yr", n: 1, f: m => fmt(m.co2, 1) }, { h: "Life", n: 1, f: m => m.life }, { h: "CRF", n: 1, f: m => m.crf.toFixed(3) }, { h: "NPV", n: 1, f: m => `<b style="color:${m.npv >= 0 ? "#15803d" : "#b91c1c"}">${fmt(m.npv)}</b>` }, { h: "MAC " + cur() + "/t", n: 1, f: m => (m.mac === null ? "n/a" : fmt(m.mac)) }, { h: "Payback yr", n: 1, f: m => (m.payback === null ? "—" : fmt(m.payback, 1)) }, { h: "Gate", f: m => pill(m.gate, m.gate) }], MS.list.map(m => Object.assign({ _cls: sel.has(m.id) ? "sel" : "" }, m)), { id: "measTable" })}<p class="small">✔ selected · ⊘ excluded by the GMP-gate filter (or its prerequisite is). Electricity valued at ${fmt(MS.pE, 3)} ${esc(cur())}/kWh (load-weighted tariff), gas ${fmt(M.site.gas_price_per_MWh)} ${esc(cur())}/MWh, water ${fmt(M.site.water_price_per_m3, 2)} ${esc(cur())}/m³; r = ${pct(MS.r, 1)}.</p></div>`;
+    h += calc(`<div class="f">CRF(r, n) = r(1+r)ⁿ / ((1+r)ⁿ − 1)        r = ${MS.r}
+Annual benefit B = kWh·p_e + MWh_gas·p_gas + m³·p_w − Δopex ${MS.shadow ? "+ p_CO2·tCO2e" : ""}
+NPV = −capex + B / CRF(r, n)
+MAC = (CRF·capex + Δopex − Δenergy cost) / ΔtCO2e ,  ΔtCO2e = kWh·EF_grid/1000 + MWh_gas·EF_gas
+Portfolio: max Σ NPV_i·x_i  (or max Σ tCO2e_i·x_i  s.t. Σ NPV_i·x_i ≥ 0)
+           s.t. Σ capex_i·x_i ≤ B = ${fmt(MS.budget)} ; Σ_{i∈group g} x_i ≤ 1 ; x_i ≤ x_req(i) ; x_i = 0 if gate > ${MS.maxGate} ; x ∈ {0,1}
+Solved by depth-first branch-and-bound (bound = current value + Σ positive remaining values); verified by full enumeration of all 2^n subsets.</div>
+<p class="small">Selected: ${P.ids.join(", ") || "none"}. B&amp;B nodes: ${fmt(P.nodes)} of ${fmt(P.space)} possible subsets. ${brute ? "Exhaustive enumeration best: " + brute.ids.join(", ") + (same ? " — identical ✓" : " — DIFFERENT ✗") : ""}. Limits: savings of measures are assumed additive inside a portfolio (overlaps handled only through exclusive groups); see BUILD_NOTES.md. Source: ${srcA(UDI.SRC.macc, "McKinsey MACC method")}</p>`);
+    $("#tab-measures").innerHTML = h;
+    $("#selObj").value = S.opts.objective; $("#selGate").value = S.opts.maxGate;
+    const redo = () => { S.MS = UDI.measures(S.M, S.RU, { shadow: S.opts.shadow, maxGate: S.opts.maxGate, budget: S.opts.budget }); S.port = S.opts.objective === "co2" ? S.MS.co2Opt : S.MS.npvOpt; S.CB = UDI.carbon(S.M, S.D, S.MS, { portfolio: S.port, targetPct: S.opts.targetPct === null ? undefined : S.opts.targetPct, targetYear: S.opts.targetYear || undefined, includePressure: false }); buildTrace(); renderMeasures(); renderCarbon(); renderTrace(); };
+    $("#selObj").onchange = e => { S.opts.objective = e.target.value; redo(); };
+    $("#selGate").onchange = e => { S.opts.maxGate = e.target.value; redo(); };
+    $("#chkShadow").onchange = e => { S.opts.shadow = e.target.checked; redo(); };
+    $("#inBudget").onchange = e => { const v = +e.target.value; if (isFinite(v) && v >= 0) { S.opts.budget = v; redo(); } };
+  }
+
+  /* ================================================================ 07 Carbon */
+  function renderCarbon() {
+    const CB = S.CB, M = S.M, S2 = M.site;
+    let h = head("Carbon &amp; targets — Scope 1 + 2 (location-based)", "Scope 1 from gas and diesel, Scope 2 location-based from grid electricity, per calendar year in 03_Monthly, intensity per production unit, and a straight-line path to your reduction target — with how much the optimal dispatch and the selected portfolio close the gap.", "P10 · GHG Protocol");
+    h += `<div class="ctl"><label>Reduction target <input type="number" id="inTgt" min="0" max="100" step="1" style="width:70px" value="${(CB.tgtPct * 100).toFixed(0)}"> % vs base year ${CB.base.year}</label><label>by <input type="number" id="inTgtY" min="${CB.base.year + 1}" max="2060" step="1" style="width:80px" value="${CB.tgtYear}"></label><span class="small">editable – e.g. a group SBTi near-term target</span></div>`;
+    h += `<div class="kpis">${kpi(`Base year ${CB.base.year}`, fmt(CB.base.total) + " tCO₂e", "S1 " + fmt(CB.base.s1) + " · S2 " + fmt(CB.base.s2))}${kpi(`Latest year ${CB.rep.year}`, fmt(CB.rep.total) + " tCO₂e", pct(CB.rep.total / CB.base.total - 1, 1) + " vs base · path " + fmt(CB.pathRep))}${kpi(`Target ${CB.tgtYear}`, fmt(CB.target) + " tCO₂e", "−" + pct(CB.tgtPct, 0) + " vs " + CB.base.year)}${kpi("After optimum + portfolio", fmt(CB.projected) + " tCO₂e", "dispatch −" + fmt(CB.dispCO2, 0) + " · portfolio −" + fmt(CB.portCO2, 0))}${kpi("Remaining gap", fmt(CB.gap) + " tCO₂e", pct(Math.min(1, CB.closedPct), 0) + " of the required cut closed", CB.gap > 0 ? "#b91c1c" : "#15803d")}</div>`;
+    const yrs = []; for (let y = CB.base.year; y <= CB.tgtYear; y++) yrs.push(y);
+    const act = yrs.map(y => { const r = CB.rows.find(x => x.year === y && x.months === 12); return r ? r.total : null; });
+    const proj = yrs.map(y => (y < CB.rep.year ? null : CB.rep.total + (CB.projected - CB.rep.total) * (y - CB.rep.year) / Math.max(1, CB.tgtYear - CB.rep.year)));
+    h += `<div class="grid2"><div class="card"><h3>Path to target</h3>${chartXY({ labels: yrs.map(String), series: [{ name: "Actual (S1+S2 LB)", type: "bar", color: "#334155", values: act }, { name: "Linear target path", type: "line", color: "#15803d", values: yrs.map(y => CB.pathAt(y)), dash: "5 4" }, { name: "With optimum + portfolio (grid EF constant)", type: "line", color: "#b45309", values: proj, dash: "2 3" }], h: 280, w: 560, yTitle: "tCO₂e" })}</div>
+      <div class="card"><h3>What closes the gap</h3>${table([{ h: "Lever", k: "l" }, { h: "tCO₂e/yr", n: 1, f: r => fmt(r.v, 1) }, { h: "Share of required cut", n: 1, f: r => pct(r.v / Math.max(1e-9, CB.rep.total - CB.target), 0) }], [{ l: "Required cut from latest year to target", v: CB.rep.total - CB.target }, { l: "Optimal dispatch (tab 3: staging & load split; the pressure reduction is counted via measure M05-type entries, not twice)", v: CB.dispCO2 }, { l: "Selected portfolio (tab 6): " + S.port.ids.join(", "), v: CB.portCO2 }, { _cls: "tot", l: "Remaining → renewable electricity (PPA / I-RECs), electrified heat, grid decarbonisation", v: Math.max(0, CB.gap) }])}<p class="small">Scope 2 dominates (${pct(CB.rep.s2 / CB.rep.total, 0)}), so the remaining gap is mainly an electricity-sourcing decision. Market-based Scope 2 needs contractual instruments and is not computed here.</p></div></div>`;
+    h += `<div class="card"><h3>Inventory by year</h3>${table([{ h: "Year", f: r => r.year + (r.months < 12 ? ` <span class="small">(${r.months} mo)</span>` : "") }, { h: "Electricity MWh", n: 1, f: r => fmt(r.elecMWh) }, { h: "Gas MWh", n: 1, f: r => fmt(r.gasMWh) }, { h: "Diesel L", n: 1, f: r => fmt(r.dieselL) }, { h: "S1 gas t", n: 1, f: r => fmt(r.s1gas, 1) }, { h: "S1 diesel t", n: 1, f: r => fmt(r.s1dsl, 1) }, { h: "S2 location t", n: 1, f: r => fmt(r.s2, 1) }, { h: "Total tCO₂e", n: 1, f: r => `<b>${fmt(r.total, 1)}</b>` }, { h: "t per " + esc(M.site.production_unit_label), n: 1, f: r => fmt(r.intensity, 3) }], CB.rows, { id: "carbonTable" })}</div>`;
+    h += calc(`<div class="f">S1 = gas MWh × ${S2.gas_EF_tCO2_per_MWh} tCO2/MWh + diesel L × ${S2.diesel_EF_kgCO2_per_L} kg/L ÷ 1000
+S2_LB = electricity MWh × ${S2.grid_EF_tCO2_per_MWh} tCO2/MWh  (${esc(S2.grid_EF_version)})
+Target = base × (1 − ${CB.tgtPct}) ; path(y) = base − (base − target)·(y − ${CB.base.year})/(${CB.tgtYear} − ${CB.base.year})
+Projected ${CB.tgtYear} = latest − dispatch optimum − portfolio  (grid EF held constant, production flat)</div>
+<p class="small">Emission factors and their sources (01_Site): grid — ${esc(M.siteSrc.grid_EF_tCO2_per_MWh || "")} ${srcA(UDI.SRC.ifi, "IFI harmonised data set")}; gas — ${esc(M.siteSrc.gas_EF_tCO2_per_MWh || "")}; diesel — ${esc(M.siteSrc.diesel_EF_kgCO2_per_L || "")}. Method: ${srcA(UDI.SRC.ghgp, "GHG Protocol Scope 2 (Deloitte summary)")} ${srcA(UDI.SRC.sbti, "SBTi Net-Zero Standard V2 criteria")}</p>`);
+    $("#tab-carbon").innerHTML = h;
+    const redo = () => { S.CB = UDI.carbon(S.M, S.D, S.MS, { portfolio: S.port, targetPct: S.opts.targetPct === null ? undefined : S.opts.targetPct, targetYear: S.opts.targetYear || undefined, includePressure: false }); buildTrace(); renderCarbon(); renderTrace(); };
+    $("#inTgt").onchange = e => { const v = +e.target.value; if (isFinite(v) && v >= 0 && v <= 100) { S.opts.targetPct = v; redo(); } };
+    $("#inTgtY").onchange = e => { const v = Math.round(+e.target.value); if (isFinite(v) && v > S.CB.base.year) { S.opts.targetYear = v; redo(); } };
+  }
+
+  /* ================================================================ 08 Trace */
+  function buildTrace() {
+    const M = S.M, D = S.D, B = S.B, sc = 8760 / D.n, site = M.site; const T = [];
+    const add = (id, figure, value, unit, formula, inputs, source, tab) => T.push({ id, figure, value, unit, formula, inputs, source, tab });
+    const ds = `dataset ${M.fingerprint}`;
+    add("V-1", "VEE checks pass / warn / fail", `${S.V.summary.pass}/${S.V.summary.warn}/${S.V.summary.fail}`, "count", "see Data health rules", `04_Hourly ${M.hourly.n} rows; 03_Monthly ${M.monthly.length} rows; ${ds}`, UDI.SRC.oracle, "vee");
+    for (const k of ["elec", "gas"]) { const o = B[k]; if (!o || o.error) continue; const u = k === "elec" ? "kWh" : "MWh";
+      add(`B-${k}-R2`, `${k === "elec" ? "Electricity" : "Gas"} baseline R²`, o.R2.toFixed(4), "-", "1 − SSE/SST (OLS)", `${o.drivers.join(", ")}; months ${o.fitMonths[0]}–${o.fitMonths[o.fitMonths.length - 1]}`, UDI.SRC.iso50001ready, "baseline");
+      add(`B-${k}-CV`, `${k === "elec" ? "Electricity" : "Gas"} baseline CV(RMSE)`, (100 * o.cvrmse).toFixed(2), "%", "√(SSE/(n−p))/ȳ", `n=${o.n}, p=${o.k}`, UDI.SRC.lbnlmv, "baseline");
+      add(`B-${k}-EnPI`, `${k === "elec" ? "Electricity" : "Gas"} EnPI ratio (reporting year)`, o.report.enpi.toFixed(4), "-", "Σactual / Σadjusted baseline", `actual ${fmt(o.report.actual)} ${u}; adjusted ${fmt(o.report.adjusted)} ${u}`, UDI.SRC.iso50001ready, "baseline"); }
+    for (const k of ["ch", "cp", "bl"]) { const s = D.systems[k];
+      add(`D-${k}-cal`, `${s.sys.name} calibration CV(RMSE)`, s.calib ? (100 * s.calib.cvrmse).toFixed(2) : "n/a", "%", "√mean((model_actual − measured)²)/mean(measured)", `${fmt(s.calib ? s.calib.n : 0)} h; on-sets from 04_Hourly`, UDI.SRC.eplus, "dispatch");
+      add(`D-${k}-gap`, `${s.sys.name} operational gap`, fmt(s.tot.gapC * sc), cur() + "/yr", "Σ_t (P_modelled_actual − P_optimal)·price_t", `${fmt(s.tot.gapKWh * sc)} ${s.sys.carrier === "gas" ? "kWh gas" : "kWh"}; ${s.r.method}; DP ${s.r.NS} states`, UDI.SRC.eplus, "dispatch");
+      add(`D-${k}-co2`, `${s.sys.name} gap CO₂e`, fmt(s.tot.gapCO2 * sc, 1), "tCO2e/yr", "gap kWh × EF", `EF ${s.sys.carrier === "gas" ? site.gas_EF_tCO2_per_MWh : site.grid_EF_tCO2_per_MWh} t/MWh`, s.sys.carrier === "gas" ? "" : UDI.SRC.ifi, "dispatch"); }
+    add("D-total", "Total operational gap (utility plant)", fmt(D.total.gapC * sc), cur() + "/yr", "Σ systems", `${pct(D.total.gapPct)} of modelled actual cost ${fmt(D.total.modelC * sc)}; tariff ${site.tariff_version}`, "", "dispatch");
+    add("D-tco2", "Total operational gap CO₂e (utility plant)", fmt(D.total.gapCO2 * sc, 1), "tCO2e/yr", "Σ systems (gap kWh × EF)", `elec ${fmt(D.total.gapElecKWh * sc)} kWh × ${site.grid_EF_tCO2_per_MWh} t/MWh; gas ${fmt(D.total.gapGasKWh * sc)} kWh × ${site.gas_EF_tCO2_per_MWh} t/MWh`, UDI.SRC.ghgp, "dispatch");
+    for (const k of ["ch", "cp", "bl"]) { const s = D.systems[k]; if (s.sys.hasOn) add(`D-${k}-split`, `${s.sys.name} gap with the same units (load split only)`, fmt(s.tot.splitGapC * sc), cur() + "/yr", "Σ_t (P_modelled_actual − P_optimal split of the units that actually ran)·price_t", `${fmt(s.tot.splitGapKWh * sc)} ${s.sys.carrier === "gas" ? "kWh gas" : "kWh"}; rest of the gap = commitment (fewer/different units)`, UDI.SRC.eplus, "dispatch"); }
+    add("D-press", "Compressed-air pressure reduction (scenario)", fmt(D.pressure.savedC * sc), cur() + "/yr", "optimum at p_cur − optimum at p_min", `${D.pressure.info.pcur}→${D.pressure.info.pmin} bar; ${fmt(D.pressure.savedKWh * sc)} kWh`, UDI.SRC.atlas, "dispatch");
+    if (S.np1Cost) { const x = S.np1Cost; const d = x.enforced ? x.baseC - x.altC : x.altC - x.baseC; add("D-np1", "Cost of N+1 online reserve (chillers)", fmt(d * sc), cur() + "/yr", "optimum with N+1 − optimum without", "chillers, exact DP both cases", "", "dispatch"); }
+    add("H-set", "HVAC setback saving (validated at-rest zones)", fmt(S.HV.tot.setKWh), "kWh/yr", "Σ P_fan·(1 − (ACH_rest/ACH_op)^n)·setback h", `n = ${S.HV.exponent}; ${M.zones.filter(z => isNum(z.achRest)).length} zones`, UDI.SRC.ispe2021, "hvac");
+    add("H-minop", "HVAC: run at validated operational minimum ACH", fmt(S.HV.tot.minOpKWh), "kWh/yr", "Σ P_fan·(1 − (ACH_min,op/ACH_op)^n)·operating h", `n = ${S.HV.exponent}; ${fmt(S.HV.tot.minOpC)} ${cur()}/yr`, UDI.SRC.affinity, "hvac");
+    for (const r of S.HV.rows) add(`H-sh-${r.z.id.split(" ")[0]}`, `Shadow cost of min ACH – ${r.z.id}`, fmt(r.shadow), cur() + "/ACH·yr", "n·P_fan·ACH_min^(n−1)/ACH_op^n·hours·price", `fan ${r.z.fan} kW, ACH ${r.z.achCur}/${r.z.achMin}, ${fmt(r.opHours)} h`, UDI.SRC.affinity, "hvac");
+    for (const r of S.RU.list) if (r.typ) add(`R-${r.id}`, `Rule ${r.id} typical saving`, fmt(r.typC), cur() + "/yr", r.formula, r.kpiTxt, r.src[0] || "our inference", "rules");
+    const P = S.port; add("P-npv", "Portfolio NPV", fmt(P.npv), cur(), "Σ (−capex + B/CRF)", `${P.ids.join("+")}; r ${site["discount_rate_%"]}%; budget ${fmt(S.MS.budget)}`, UDI.SRC.macc, "measures");
+    add("P-co2", "Portfolio abatement", fmt(P.co2, 1), "tCO2e/yr", "Σ kWh·EF_grid + MWh·EF_gas", `${P.ids.join("+")}`, UDI.SRC.ghgp, "measures");
+    for (const r of S.CB.rows) add(`C-${r.year}`, `Scope 1+2 (LB) ${r.year}`, fmt(r.total, 1), "tCO2e", "gas·EF_gas + diesel·EF_dsl + elec·EF_grid", `${fmt(r.elecMWh)} MWh e, ${fmt(r.gasMWh)} MWh gas, ${fmt(r.dieselL)} L`, UDI.SRC.ghgp, "carbon");
+    add("C-target", `Target ${S.CB.tgtYear} (Scope 1+2 LB)`, fmt(S.CB.target), "tCO2e", "base × (1 − target %)", `base ${S.CB.base.year} ${fmt(S.CB.base.total)} t; −${pct(S.CB.tgtPct, 0)}`, UDI.SRC.sbti, "carbon");
+    add("C-proj", `Projected after optimum + portfolio`, fmt(S.CB.projected), "tCO2e", "latest − dispatch optimum − portfolio (grid EF constant)", `latest ${fmt(S.CB.rep.total)} t; dispatch ${fmt(S.CB.dispCO2, 1)} t; portfolio ${fmt(S.CB.portCO2, 1)} t`, UDI.SRC.ghgp, "carbon");
+    add("C-gap", `Gap to ${S.CB.tgtYear} target after levers`, fmt(S.CB.gap), "tCO2e/yr", "latest − dispatch − portfolio − target", `target −${pct(S.CB.tgtPct, 0)} vs ${S.CB.base.year}`, UDI.SRC.sbti, "carbon");
+    S.trace = T;
+  }
+  function renderTrace() {
+    let h = head("Traceability log", "every headline figure on the other tabs, with its formula, inputs, source and a link back to the tab. Same workbook → same dataset ID → same numbers (deterministic; no AI, no randomness).", "audit trail");
+    h += `<div class="ctl"><button class="btn light" type="button" id="csvBtn2">Export this log (CSV)</button><button class="btn light" type="button" id="hourCsvBtn">Export hourly dispatch (CSV)</button><button class="btn light" type="button" id="printBtn2">Print 1-page report</button><span class="small">dataset ID <code>${esc(S.M.fingerprint)}</code> · engine v${UDI.VERSION} · ${esc(S.sourceName)}</span></div>`;
+    h += `<div class="card">${table([{ h: "ID", f: r => `<code>${esc(r.id)}</code>` }, { h: "Figure", f: r => esc(r.figure) }, { h: "Value", n: 1, f: r => `<b>${esc(r.value)}</b>` }, { h: "Unit", f: r => esc(r.unit) }, { h: "Formula", f: r => `<span class="mono small">${esc(r.formula)}</span>` }, { h: "Inputs", f: r => `<span class="small">${esc(r.inputs)}</span>` }, { h: "Source", f: r => (r.source && /^https?:/.test(r.source) ? srcA(r.source) : `<span class="small">${esc(r.source)}</span>`) }, { h: "Tab", f: r => `<a href="#" data-goto="${r.tab}">open ›</a>` }], S.trace, { id: "traceTable" })}</div>`;
+    $("#tab-trace").innerHTML = h;
+    $$("#tab-trace [data-goto]").forEach(a => (a.onclick = e => { e.preventDefault(); showTab(a.dataset.goto); }));
+    $("#csvBtn2").onclick = exportCsv; $("#hourCsvBtn").onclick = exportHourly; $("#printBtn2").onclick = printReport;
+  }
+  function csvCell(v) { const s = String(v === null || v === undefined ? "" : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+  function download(name, text) { const blob = new Blob(["\ufeff" + text], { type: "text/csv;charset=utf-8" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+  function exportCsv() { const rows = [["id", "figure", "value", "unit", "formula", "inputs", "source", "tab", "dataset_id", "engine"]].concat(S.trace.map(r => [r.id, r.figure, r.value, r.unit, r.formula, r.inputs, r.source, r.tab, S.M.fingerprint, UDI.VERSION])); download(`UDI_results_${S.M.fingerprint}.csv`, rows.map(r => r.map(csvCell).join(",")).join("\r\n")); S.lastExport = "trace"; }
+  function exportHourly() {
+    const D = S.D, H = S.M.hourly; const hdr = ["timestamp", "price"]; const sy = ["ch", "cp", "bl"].map(k => D.systems[k]);
+    for (const s of sy) hdr.push(`${s.sys.key}_measured`, `${s.sys.key}_modelled_actual`, `${s.sys.key}_optimal`, `${s.sys.key}_actual_units`, `${s.sys.key}_optimal_units`);
+    const lines = [hdr.join(",")];
+    for (let t = 0; t < D.n; t++) { const r = [H.ts[t], D.price[t]]; for (const s of sy) r.push(s.sys.measured[t].toFixed(2), isNum(s.actP[t]) ? s.actP[t].toFixed(2) : "", s.r.optTot[t].toFixed(2), UDI.idsOf(s.sys, s.actMask[t]).join("+"), UDI.idsOf(s.sys, s.r.maskT[t]).join("+")); lines.push(r.map(csvCell).join(",")); }
+    download(`UDI_hourly_dispatch_${S.M.fingerprint}.csv`, lines.join("\r\n")); S.lastExport = "hourly";
+  }
+  function printReport() {
+    const M = S.M, D = S.D, sc = 8760 / D.n, P = S.port, e = S.B.elec, CB = S.CB;
+    const sy = ["ch", "cp", "bl"].map(k => D.systems[k]);
+    $("#report").innerHTML = `<h1>UDI – Utilities Decision Intelligence · one-page summary</h1><div class="small">${esc(M.site.site_name)} · ${S.isExample ? "WORKED EXAMPLE – SYNTHETIC DATA" : esc(S.sourceName)} · dataset ID ${esc(M.fingerprint)} · engine v${UDI.VERSION} · ${esc(M.site.grid_EF_version)} · ${esc(M.site.tariff_version)} · printed ${new Date().toISOString().slice(0, 16).replace("T", " ")}</div>
+      <div class="kpis">${kpi("Operational gap", money(D.total.gapC * sc) + "/yr", pct(D.total.gapPct) + " of utility-plant cost")}${kpi("Gap CO₂e", fmt(D.total.gapCO2 * sc, 0) + " t/yr", "")}${kpi("Portfolio NPV", money(P.npv), P.ids.join(", "))}${kpi(`Scope 1+2 ${CB.rep.year}`, fmt(CB.rep.total) + " t", "gap to target " + fmt(CB.gap) + " t")}</div>
+      <div class="card"><h3>Optimal dispatch replay (${fmt(D.n)} h)</h3>${table([{ h: "System", f: s => esc(s.sys.name) }, { h: "Calib CV", n: 1, f: s => (s.calib ? pct(s.calib.cvrmse) : "n/a") }, { h: "Modelled actual " + cur(), n: 1, f: s => fmt(s.tot.modelC * sc) }, { h: "Optimal " + cur(), n: 1, f: s => fmt(s.tot.optC * sc) }, { h: "Gap " + cur(), n: 1, f: s => fmt(s.tot.gapC * sc) }, { h: "Gap kWh", n: 1, f: s => fmt(s.tot.gapKWh * sc) }, { h: "tCO₂e", n: 1, f: s => fmt(s.tot.gapCO2 * sc, 1) }], sy)}</div>
+      <div class="card"><h3>Baseline (ISO 50006)</h3>${e && !e.error ? `Electricity: R² ${e.R2.toFixed(3)}, CV(RMSE) ${pct(e.cvrmse, 2)}, F p ${pv(e.pF)}, gates ${e.passAll ? "all PASS" : "NOT all passed"}; EnPI ratio ${e.report.enpi.toFixed(3)}.` : "n/a"} ${S.B.gas && !S.B.gas.error ? `Gas: R² ${S.B.gas.R2.toFixed(3)}, EnPI ${S.B.gas.report.enpi.toFixed(3)}.` : ""}</div>
+      <div class="card"><h3>Portfolio (${S.opts.objective === "co2" ? "max tCO₂e, NPV ≥ 0" : "max NPV"}, budget ${money(S.MS.budget)}, gates ≤ ${S.MS.maxGate})</h3>${table([{ h: "ID", k: "id" }, { h: "Measure", f: m => esc(m.desc) }, { h: "Capex", n: 1, f: m => fmt(m.capex) }, { h: "NPV", n: 1, f: m => fmt(m.npv) }, { h: "tCO₂e/yr", n: 1, f: m => fmt(m.co2, 1) }, { h: "Gate", k: "gate" }], S.MS.list.filter(m => P.ids.includes(m.id)))}</div>
+      <div class="card"><h3>Top best-practice gaps (typical, not additive)</h3>${table([{ h: "Rule", f: r => esc(r.id + " " + r.name) }, { h: "KPI", f: r => esc(r.kpiTxt) }, { h: cur() + "/yr", n: 1, f: r => fmt(r.typC) }, { h: "Gate", k: "gate" }], S.RU.list.filter(r => r.typC > 0).sort((a, b) => b.typC - a.typC).slice(0, 6))}</div>
+      <div class="small">Every figure is reproducible from the input workbook with the formulas in the Traceability log. Deterministic engine: enumeration + dynamic programming (exact for the stated model), OLS, branch-and-bound.</div>`;
+    S.lastPrint = Date.now(); window.print();
+  }
+
+  /* ================================================================ wiring */
+  function showTab(id) { $$("#nav button").forEach(b => { b.classList.toggle("on", b.dataset.tab === id); if (b.dataset.tab === id && window.innerWidth <= 860 && b.scrollIntoView) b.scrollIntoView({ inline: "center", block: "nearest" }); }); $$("section.tab").forEach(s => s.classList.toggle("on", s.id === "tab-" + id)); window.scrollTo(0, 0); S.tab = id; }
+  $$("#nav button").forEach(b => (b.onclick = () => showTab(b.dataset.tab)));
+  $("#loadBtn").onclick = () => $("#fileInput").click();
+  $("#fileInput").onchange = async e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return; e.target.value = "";
+    try { setProgress(0.01, "Reading " + f.name + "…"); const raw = await readXlsx(await f.arrayBuffer()); S.lastRaw = raw; await loadRaw(raw, f.name, false); }
+    catch (err) { hideProgress(); $("#errors").innerHTML = `<h3>Could not read “${esc(f.name)}”</h3><p>${esc(err.message)}</p><button class="btn light" type="button" id="errClose">Dismiss</button>`; $("#errors").classList.remove("hidden"); $("#errClose").onclick = () => $("#errors").classList.add("hidden"); }
+  };
+  $("#resetBtn").onclick = () => loadRaw(EXAMPLE, "Built-in worked example", true);
+  $("#csvBtn").onclick = () => S.trace && exportCsv();
+  $("#printBtn").onclick = () => S.D && printReport();
+  window.UDI_UI = { readXlsx, loadRaw, showTab, state: S };
+  let EXAMPLE = null;
+  try { EXAMPLE = JSON.parse($("#udi-example").textContent); } catch (e) { EXAMPLE = null; }
+  if (!EXAMPLE || !EXAMPLE.sheets) { $("#errors").innerHTML = "<h3>Embedded example data missing</h3><p>Run generate_example.py to embed it, or load a workbook.</p>"; $("#errors").classList.remove("hidden"); }
+  else loadRaw(EXAMPLE, "Built-in worked example", true).then(() => { window.__UDI_READY = true; });
+})();
+</script>
+</body>
+</html>
