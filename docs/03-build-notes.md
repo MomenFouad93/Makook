@@ -149,7 +149,7 @@ Optimisation:
 - The remaining gap of 1,310 t (only 38% of the required cut is closed) is mainly an electricity-sourcing decision (Scope 2 is 84% of the total).
 
 ## Independent cross-checks (all passed)
-The scripts live in `/home/claude/udi-tests/` and are not part of the deliverable. `js_ref.js` runs the engine extracted from the delivered HTML. `crosscheck.py` re-implements each check in Python from EXAMPLE.xlsx.
+The scripts live in `engine/ (repo)` and are not part of the deliverable. `js_ref.js` runs the engine extracted from the delivered HTML. `crosscheck.py` re-implements each check in Python from EXAMPLE.xlsx.
 
 ### a) Regression (numpy + scipy.stats)
 - β relative difference ≤ 7e-14. SE ≤ 5e-15. p ≤ 1e-17. R², F, p_F and CV are equal to 14+ digits.
@@ -202,7 +202,7 @@ The scripts live in `/home/claude/udi-tests/` and are not part of the deliverabl
 - **Kept in the browser:** the XLSX reader handles standard Excel/openpyxl files (shared and inline strings, numbers, date serials). It does not handle ZIP64 or encrypted workbooks.
 
 ## QA changes (independent QA, 2026-12-21)
-See `/home/claude/udi-qa/QA_REPORT.md`. Changed: gas EF to a GCV basis (0.182); HVAC default exponent 2; a "same-units gap" column and a hot-standby note on tab 3; mostly-empty hourly columns (> 50% blank) are rejected at load; NaN/Infinity guards in the rule KPIs and the calibration; a banner warning when a data-health check fails; 7 extra trace rows; phone layout fixes (no horizontal overflow at 390 px); chart tick labels (no duplicate "11M"); CHW-01 band text says the bands are plant-level. Sources edited: `/home/claude/udi-tests/engine.js`, `/home/claude/udi-tests/ui_template.html`, `generate_example.py`; rebuilt with `/home/claude/udi-tests/assemble.py` (deterministic).
+See `qa/ (repo)QA_REPORT.md`. Changed: gas EF to a GCV basis (0.182); HVAC default exponent 2; a "same-units gap" column and a hot-standby note on tab 3; mostly-empty hourly columns (> 50% blank) are rejected at load; NaN/Infinity guards in the rule KPIs and the calibration; a banner warning when a data-health check fails; 7 extra trace rows; phone layout fixes (no horizontal overflow at 390 px); chart tick labels (no duplicate "11M"); CHW-01 band text says the bands are plant-level. Sources edited: `engine/ (repo)engine.js`, `engine/ (repo)ui_template.html`, `generate_example.py`; rebuilt with `engine/ (repo)assemble.py` (deterministic).
 
 ## QA round 2 (plausibility fixes, 2026-12-21)
 - **Compressors:** optional columns `startup_cost_EGP`, `min_up_h` and `min_down_h` were added to `06_Compressors` in the template, the BLANK file and the engine parser. They default to 0 / 2 / 1 when blank, so old workbooks still load. The DP uses them exactly as it does for chillers. The example uses EGP 50, 2 h and 1 h, so optimal starts fall from 1,316 to 570 a year (263 actual). The compressed-air gap moves from 19.4% to 19.0%.

@@ -1,12 +1,12 @@
 # UDI demo: independent QA report
 
-**Scope:** `/home/claude/udi-demo/`
+**Scope:** `app/ + templates/ (repo)`
 - `UDI_Demo.html`
 - `UDI_Input_Template_EXAMPLE.xlsx` and `UDI_Input_Template_BLANK.xlsx`
 - `generate_example.py`
 - `BUILD_NOTES.md`
 
-**Method:** I did not use any of the builder's scripts or JSON. Every check was re-implemented in `/home/claude/udi-qa/`:
+**Method:** I did not use any of the builder's scripts or JSON. Every check was re-implemented in `qa/ (repo)`:
 - Python with numpy, scipy 1.18 / HiGHS and openpyxl.
 - Playwright driving headless Chrome over `file://`.
 - Recalculations read only `UDI_Input_Template_EXAMPLE.xlsx`.
@@ -89,10 +89,10 @@
 | D12 | Cosmetic | `console.error` logged when a non-xlsx file is chosen | N | The error is handled and the UI message is clean. Kept for debugging |
 
 **Where the fixes were made:**
-- Source files: `/home/claude/udi-tests/engine.js`, `/home/claude/udi-tests/ui_template.html`, `/home/claude/udi-demo/generate_example.py`.
-- Rebuilt with `/home/claude/udi-tests/assemble.py`. The build is deterministic: two runs give the same MD5.
+- Source files: `engine/ (repo)engine.js`, `engine/ (repo)ui_template.html`, `app/ + templates/ (repo)generate_example.py`.
+- Rebuilt with `engine/ (repo)assemble.py`. The build is deterministic: two runs give the same MD5.
 - `BUILD_NOTES.md` has been updated with the changed numbers and a "QA changes" section.
-- The original files are backed up in `/home/claude/udi-qa/backup_udi-demo_orig/`.
+- The original files are backed up in `qa/ (repo)backup_udi-demo_orig/`.
 
 **Dataset ID:** `17ffb327` → `0553c8a5`. Only 01_Site changed: the gas EF and its unit note.
 

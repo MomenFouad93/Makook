@@ -53,7 +53,11 @@ for ws in wb.worksheets:
     if ws.title.startswith('00') or not rows:
         sheets.append({'name': ws.title, 'cols': []})
         continue
-    hdr = [c for c in rows[0] if c is not None]
+    hdr = []
+    for c in rows[0]:  # the engine reads columns up to the first empty header; the side note after the gap is not a column
+        if c is None or str(c).strip() == '':
+            break
+        hdr.append(c)
     units = list(rows[1]) if len(rows) > 1 else []
     sheets.append({'name': ws.title, 'cols': [[str(h), '' if i >= len(units) or units[i] is None else str(units[i])] for i, h in enumerate(hdr)]})
 
