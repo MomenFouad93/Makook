@@ -4,6 +4,12 @@
 
 ## افتحه إزاي
 
+**اللينك المباشر:** https://momenfouad93.github.io/Makook/ (بيتحدّث مع كل push على `main`)
+
+**الديمو لوحده:** https://momenfouad93.github.io/Makook/app/UDI_Demo.html
+
+**أو offline:**
+
 **ملف واحد فيه كل حاجة: [`index.html`](index.html)**
 1. افتح `index.html` في الريبو (وأنت مسجّل دخول، الريبو private)، واضغط أيقونة التنزيل ⬇ **Download raw file** أعلى يمين الملف. GitHub مش هيعرض محتوى الملف لأنه كبير (2.8 MB)، ده طبيعي.
 2. افتح الملف المحمّل في Chrome أو Edge. بيشتغل من غير إنترنت.
