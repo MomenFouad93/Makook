@@ -101,6 +101,16 @@ table.d{border-collapse:collapse;width:100%;font-size:15px}
 .err{border-color:var(--bad);background:#FFF6F4}
 .err ul{margin:6px 0;padding-inline-start:20px}
 #busy{position:fixed;inset:auto 0 0 0;background:var(--ink);color:#fff;padding:12px 18px;z-index:40;text-align:center}
+.tests{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+.tb{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;text-align:start;min-height:96px}
+.tb.on{background:var(--ink);color:#fff;border-color:var(--ink)}.tb small{display:block;color:var(--mut);font-size:13px}.tb.on small{color:#A9C0B5}.tb b{display:block;line-height:1.35}
+ol.st{list-style:none;margin:12px 0 0;padding:0;counter-reset:s}
+ol.st li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+ol.st li:before{content:counter(s);font-weight:750;width:28px;height:28px;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-size:14px}
+ol.st b{display:block}ol.st span.x{color:var(--mut);font-size:15px}
+.cv{direction:ltr;margin-top:12px}.cv svg{width:100%;height:auto;display:block}
+#lb .tag{white-space:nowrap}
+.ver{font-size:20px;font-weight:750;margin-top:4px}
 [hidden]{display:none!important}
 .ponly{display:none}
 footer{color:var(--mut);font-size:13px;text-align:center;padding:0 16px 30px}
@@ -115,6 +125,7 @@ footer{color:var(--mut);font-size:13px;text-align:center;padding:0 16px 30px}
  .lane{grid-template-columns:1fr}.pipe{width:6px;height:16px;margin:0 auto}
  .end b{display:inline;margin-inline-start:6px}
  .units{grid-template-columns:1fr 1fr}
+ .tw td,.tw th{padding-inline:5px}.tests{grid-template-columns:1fr 1fr}.tb{min-height:84px}nav button{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{.ponly{display:block}header,nav,.noprint,footer{display:none!important}body{background:#fff;font-size:12px}main{padding:0;max-width:none}.card,.sum{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
@@ -134,6 +145,8 @@ footer{color:var(--mut);font-size:13px;text-align:center;padding:0 16px 30px}
 <input type="file" id="file" accept=".xlsx" hidden>
 <script id="ex" type="application/json">__EXAMPLE__</script>
 <script id="blank" type="text/plain">__BLANK__</script>
+<script id="labk" type="application/json">__LABKEY__</script>
+__LABFILES__
 <script>/*__ENGINE__*/</script>
 <script>/*__PLANNER__*/</script>
 <script>
@@ -161,8 +174,9 @@ function sn(k){return SY[k][S.lang]}
 function ids(sys,mask){return'<span class="num" dir="ltr">'+esc(UDI.idsOf(sys,mask).join(" + ")||"–")+"</span>"}
 function how(h){return'<details class="how"><summary>'+L("الرقم ده جه منين؟","How is this calculated?")+"</summary><div>"+h+"</div></details>"}
 function tag(t,c){return'<span class="tag '+(c||"")+'">'+t+"</span>"}
-var TABS=[["home","الملخص","Summary","M3 11 12 4l9 7v9h-6v-6H9v6H3z"],["plan","خطة بكرة","Tomorrow","M4 5h16v15H4zM4 9h16M8 3v4M16 3v4"],["plant","المرافق","Plant","M4 20V9l5 3V9l5 3V5h6v15z"],["more","التفاصيل","Details","M5 20V11M12 20V4M19 20v-6"],["data","بياناتي","My data","M12 15V4M7 9l5-5 5 5M4 15v5h16v-5"]];
+var TABS=[["home","الملخص","Summary","M3 11 12 4l9 7v9h-6v-6H9v6H3z"],["plan","خطة بكرة","Tomorrow","M4 5h16v15H4zM4 9h16M8 3v4M16 3v4"],["plant","المرافق","Plant","M4 20V9l5 3V9l5 3V5h6v15z"],["more","التفاصيل","Details","M5 20V11M12 20V4M19 20v-6"],["lab","المعمل","Lab","M9 3h6M10 3v6L5 19a1.500 1.500 0 0 0 1.300 2h11.400A1.500 1.500 0 0 0 19 19l-5-10V3M7.500 15h9"],["data","بياناتي","My data","M12 15V4M7 9l5-5 5 5M4 15v5h16v-5"]];
 
+var LAB=[];
 /* ---------- calculation */
 function scale(){return 8760/S.D.n}
 function conf(k){
@@ -184,6 +198,7 @@ function decisions(){
     if(po*z>1)A.push({k:"bl",go:false,v:po*z,co2:(s.tot.gapKWh-s.tot.splitGapKWh)*s.ef*z,c:conf("bl"),t:L("هل البويلر التاني لازم يفضل hot standby؟","Does the second boiler have to stay on hot standby?"),d:L("لو يتقفل وقت ما الأول يكفي، ده الوفر. لو الموقع محتاجه احتياطي، الوفر ده مش موجود.","This is the saving if it is shut down whenever one boiler is enough. If the site needs the reserve, the saving does not exist."),g:L("موافقة الإنتاج والهندسة","Production and engineering approval"),h:L("إجمالي فجوة البويلرات ناقص الجزء اللي بيتحقق بالتوزيع بس.","Total boiler gap minus the part achieved by load split alone.")})}
   if(D.pressure.savedC>0)A.push({k:"cp",go:false,v:D.pressure.savedC*z,co2:D.pressure.savedCO2*z,c:conf("cp"),t:L("نزّل ضغط الهواء من ","Lower air pressure from ")+f(D.pressure.info.pcur,1)+L(" لـ "," to ")+f(D.pressure.info.pmin,1)+" bar",d:L("بعد التأكد من أقل ضغط مطلوب عند أبعد نقطة استخدام.","After confirming the minimum pressure at the farthest point of use."),g:L("اختبار ضغط في الموقع","Site pressure test"),h:L("إعادة حل السنة كلها بضغط أقل: القدرة تقل ","Full-year re-solve at the lower pressure: power falls ")+f(S.M.site.pressure_power_pct_per_bar)+L("% لكل bar، والتسريب يقل مع الضغط المطلق.","% per bar and leakage falls with absolute pressure.")});
   if(hv.setC>0)A.push({k:"hv",go:false,v:hv.setC,co2:hv.setCO2,c:{t:L("تقدير: مفيش عداد على المراوح","Estimate: fans are not metered"),c:"ask"},t:L("قلّل هواء الغرف وقت التوقف","Reduce room airflow when not producing"),d:L("في المناطق اللي ليها حالة at-rest مصدّقة بس (عددها ","In ")+f(rest)+L(")، مع إثبات فرق الضغط بين الغرف."," zones with a validated at-rest state only, with the room pressure cascade proven."),g:L("change control وموافقة QA","Change control and QA approval"),h:L("لكل منطقة: ","Per zone: ")+"<code>P × [1 − (ACH<sub>rest</sub>/ACH)<sup>"+S.HV.exponent+"</sup>] × h</code>"+L("، بعد خصم وقت الاستعادة قبل كل إنتاج.",", after deducting recovery time before each production start.")});
+  A.forEach(function(d){if(d.c.l===0){d.go=false;d.g=L("مراجعة العداد وسجل التشغيل الأول","Check the meter and run record first")}});
   A.sort(function(a,b){return b.v-a.v});return A
 }
 function tomorrow(){var d=new Date();d.setDate(d.getDate()+1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -196,7 +211,7 @@ async function load(rawd,name,ex){
   try{
     var b=UDI.buildModel(rawd);if(!b.ok){S.err={name:name,e:b.errors};busy();S.tab="data";draw();return false}
     var V=UDI.vee(b.model),D=await UDI.dispatch(b.model,V.cleaned,{},function(x){busy(L("بنحسب السنة كلها… ","Solving the full year… ")+Math.round(100*x)+"%")});
-    S.M=b.model;S.V=V;S.D=D;S.err=null;S.name=name;S.ex=ex;S.inp=null;S.unit=null;S.hour=null;
+    S.M=b.model;S.V=V;S.D=D;S.err=null;S.name=name;S.ex=ex;S.test=LAB.filter(function(x){return x.fp===b.model.fingerprint})[0]||null;S.edited=!S.test&&/^Test (\d)/.test(b.model.site.site_name);S.ld=null;S.lk=null;S.inp=null;S.unit=null;S.hour=null;
     S.B=UDI.baseline(S.M,{});S.HV=UDI.hvac(S.M,D,{exponent:2});S.RU=UDI.rules(S.M,V,D,S.HV);S.MS=UDI.measures(S.M,S.RU,{});S.CB=UDI.carbon(S.M,D,S.MS,{});
     S.F=PLAN.train(S.M,V.cleaned);setDate(tomorrow());replan();S.dec=decisions();
     busy();draw();return true
@@ -206,15 +221,16 @@ async function load(rawd,name,ex){
 /* ---------- views */
 function vHome(){
   var D=S.D,now=0,lat=0,nr0=KS.filter(function(k){return!D.systems[k].sys.hasOn}).length;S.dec.forEach(function(d){if(d.go)now+=d.v;else lat+=d.v});
-  var fail=S.V.summary.fail,z=scale();
-  var h=fail?'<div class="card err" style="margin-bottom:14px"><b>'+L("راجع البيانات الأول: ","Check the data first: ")+f(fail)+L(" فحص فشل. الأرقام تحت ممكن تكون غلط."," checks failed. The figures below may be wrong.")+"</b></div>":"";
+  var fail=S.V.summary.fail,z=scale(),near=false;
+  var h=fail?'<div class="card err" style="margin-bottom:14px"><b>'+L("راجع البيانات الأول: ","Check the data first: ")+f(fail)+L(" من الفحوص فشلوا. الأرقام تحت ممكن تكون غلط."," checks failed. The figures below may be wrong.")+"</b></div>":"";
   h+='<div class="lead"><div class="card now"><p>'+L("وفر بقرارات تشغيل، من غير شراء معدات","Savings from operating decisions, no equipment to buy")+'</p><div class="big">'+(nr0===3?"–":m(round(now)))+"</div><p>"+L("في السنة، تقريباً","per year, approximately")+" · "+pc(now/(D.total.modelC*z),1)+L(" من تكلفة تشغيل التبريد والهواء والبويلرات"," of chiller, air and boiler running cost")+'</p><button class="cta" data-go="plan">'+L("افتح خطة بكرة","Open tomorrow’s plan")+"</button></div>";
   h+='<div class="card later"><p>'+L("وفر إضافي محتاج موافقة أو تجربة","Further savings that need approval or a trial")+'</p><div class="big">'+m(round(lat))+'</div><p class="sub">'+L("متضيفهوش لأي وعد أو ميزانية قبل ما الموافقات تخلص.","Do not commit this number to a budget before the approvals are done.")+"</p></div></div>";
   var nr=KS.filter(function(k){return!D.systems[k].sys.hasOn});if(nr.length)h+='<div class="card" style="margin-top:14px"><b>'+L("مفيش سجل لأنهي وحدات اشتغلت في: ","No record of which units ran for: ")+nr.map(sn).join(L("، ",", "))+"</b><p>"+L("وفر التشغيل فيهم مش محسوب. املا أعمدة on_actual في شيت 04_Hourly.","Their operating saving is not calculated. Fill the on_actual columns in sheet 04_Hourly.")+"</p></div>";
+  if(nr0===0&&!fail&&now/(D.total.modelC*z)<.01)near=true,h+='<div class="card" style="margin-top:14px"><b>'+L("التشغيل هنا قريب من الأمثل.","Operation here is close to optimal.")+"</b><p>"+L("الفرق أقل من 1%، ومتستاهلش تغيّر التشغيل عشانه.","The gap is under 1%, not worth changing how you operate.")+"</p></div>";
   function list(a,i0){return a.map(function(d,i){return'<div class="dec"><div class="n num">'+(i0+i)+"</div><div><h3>"+d.t+"</h3><p>"+d.d+'</p><div class="tags">'+(d.go?tag(L("قرار تشغيل","Operating decision"),"go"):tag(L("محتاج: ","Needs: ")+d.g,"ask"))+tag(d.c.t,d.c.c)+"</div>"+how(d.h)+'</div><div class="v">'+m(round(d.v))+"<small>"+L("في السنة","per year")+" · "+f(d.co2)+" tCO₂e</small></div></div>"}).join("")}
   var g=S.dec.filter(function(d){return d.go}),q=S.dec.filter(function(d){return!d.go});
-  if(g.length)h+='<div class="sec"><h2>'+L("ابدأ بدول","Start with these")+'</h2><div class="card" style="padding:0;margin-top:12px">'+list(g,1)+"</div></div>";
-  if(q.length)h+='<div class="sec"><h2>'+L("محتاجين موافقة","These need approval")+'</h2><div class="card" style="padding:0;margin-top:12px">'+list(q,g.length+1)+"</div></div>";
+  if(g.length)h+='<div class="sec"><h2>'+(near?L("فروق صغيرة، اختيارية","Small gaps, optional"):L("ابدأ بدول","Start with these"))+'</h2><div class="card" style="padding:0;margin-top:12px">'+list(g,1)+"</div></div>";
+  if(q.length)h+='<div class="sec"><h2>'+L("محتاجين موافقة أو مراجعة","These need approval")+'</h2><div class="card" style="padding:0;margin-top:12px">'+list(q,g.length+1)+"</div></div>";
   return h
 }
 function why(k,sg,s){
@@ -267,6 +283,7 @@ function wirePlan(){
   $("#fi").addEventListener("input",rd);["#iPr","#iSb","#iN1"].forEach(function(i){$(i).onchange=rd});
   $("#bPr").onclick=function(){window.print()};$("#bCsv").onclick=csv
 }
+function b64(id){var b=atob($(id).textContent.trim()),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Blob([u],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
 function dl(name,blob){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800)}
 function csv(){
   var P=S.P,r=[["date","hour","system","forecast_load","load_unit","planned_units","planned_avg_load_pct","planned_kW","usual_units_most_common","usual_kW_expected","price_per_kWh","planned_startup_cost"]];
@@ -307,6 +324,80 @@ function vMore(){
   h+='<div class="card sy"><h3>'+L("الكربون والهدف","Carbon and target")+"</h3>"+tbl([L("السنة","Year"),"Scope 1","Scope 2",L("الإجمالي tCO₂e","Total tCO₂e")],C.rows.map(function(r){return[String(r.year),f(r.s1),f(r.s2),f(r.total)]}))+'<p class="sub">'+L("هدف ","Target for ")+C.tgtYear+": "+f(C.target)+" t ("+pc(-C.tgtPct)+"). "+L("بعد التشغيل الأمثل والحزمة: ","After optimum operation and the investment set: ")+f(C.projected)+" t. "+(C.gap>0?L("لسه ناقص ","Still short by ")+f(C.gap)+" t.":L("الهدف متحقق.","Target met."))+"</p></div>";
   return h+'<p class="sub" style="margin-top:14px">'+L("معامل الشبكة: ","Grid factor: ")+f(S.M.site.grid_EF_tCO2_per_MWh,3)+' tCO₂/MWh (<span dir="ltr">'+esc(S.M.site.grid_EF_version)+"</span>) · "+L("التعريفة: ","Tariff: ")+'<span dir="ltr">'+esc(S.M.site.tariff_version)+"</span></p>"
 }
+/* ---------- lab */
+function TT(n){return[
+ [L("مصنع مظبوط","Well-run plant"),L("مفيش مشكلة خالص","No problem at all"),L("المشغلين بيختاروا أرخص تركيبة تقريباً كل ساعة. زرعنا صفر مشاكل. السيستم الصادق المفروض ميلاقيش وفر يذكر.","Operators pick nearly the cheapest combination every hour. Nothing is planted. An honest system should find almost nothing.")],
+ [L("chiller زيادة","One chiller too many"),L("نفس المصنع، غلطة واحدة","Same plant, one mistake"),L("نفس مصنع تجربة 1 بالظبط، بس غرفة التبريد بتشغّل chiller زيادة عن الحاجة طول السنة.","Exactly the plant of test 1, but the chiller room runs one more chiller than needed all year.")],
+ [L("هواء مضغوط","Compressed air"),L("وحدة غلط وضغط عالي","Wrong unit, high pressure"),L("الـ VSD مركونة احتياطي والوحدات الثابتة شايلة الحمل، والضغط 7.8 bar والمطلوب 6.5، والتسريب 30%.","The VSD is left as standby while fixed-speed units carry the load; pressure is 7.8 bar where 6.5 is enough; leakage is 30%.")],
+ [L("بيانات مضروبة","Bad data"),L("هل بيكتشف الكدب؟","Does it catch it?"),L("مصنع تجربة 2، بس خرّبنا البيانات: عداد الـ chillers بيقرا 75% من الحقيقة، و10 ساعات تبريد ناقصة، وعداد هواء واقف 14 ساعة، و3 قفزات وهمية، وفاتورة سبتمبر زيادة 30%.","The plant of test 2 with corrupted data: chiller meter reads 75% of the truth, 10 h of cooling data missing, air meter frozen for 14 h, 3 false spikes, September bill 30% too high.")],
+ [L("مصنع كبير","Large plant"),L("كل حاجة مع بعض","Everything mixed"),L("مصنع تاني أكبر: 4 chillers و3 compressors وبويلرين، وفيه كل المشاكل: وحدات زيادة، VSD مركونة، ضغط عالي، وبويلر hot standby.","A different, larger plant: 4 chillers, 3 compressors, 2 boilers, with every problem: extra units, idle VSD, high pressure and a boiler on hot standby.")]][n-1]}
+function row(n,truth,got,ok){return[n+"<br>"+tag(ok?L("نجح","Pass"):L("راجع","Check"),ok?"go":"bad"),truth,got]}
+function outliers(c){var H=S.M.hourly,x=S.V.cleaned[c],g={},A=[],k=function(i){return(H.dow[i]*24+H.h[i])*2+H.prod[i]};
+  for(var i=0;i<x.length;i++){var a=g[k(i)]=g[k(i)]||[0,0,0];if(x[i]===x[i]){a[0]++;a[1]+=x[i];a[2]+=x[i]*x[i]}}
+  for(i=0;i<x.length;i++){a=g[k(i)];if(a[0]<4||x[i]!==x[i])continue;var u=a[1]/a[0],sd=Math.sqrt(Math.max(0,a[2]/a[0]-u*u));if(sd>0&&Math.abs(x[i]-u)>3*sd)A.push([Math.abs(x[i]-u),H.ts[i]])}
+  return A.sort(function(p,q){return q[0]-p[0]}).map(function(a){return a[1]})}
+function labResult(){
+  var T=S.test,D=S.D,z=scale(),r=[],all=true,K=T.key,kn=[];
+  KS.forEach(function(k){var t=K[k].egp,g=D.systems[k].tot.gapC*z,a=K[k].actual,small=t<.012*a,ok=(small?Math.abs(g)<.012*a:(g<=t*1.03&&g>=t*.85))&&(conf(k).l===2||T.no===4&&k==="ch");all=all&&ok;
+    r.push(row(sn(k),small?L("مفيش مشكلة","No problem")+"<br>"+pc(Math.max(0,t)/a,1)+L(" من التكلفة"," of cost"):m(t),small?m(g)+"<br>"+pc(g/a,1)+L(" من التكلفة"," of cost"):m(g)+"<br>"+pc(g/t)+L(" من المزروع"," of planted")+(conf(k).l<2?" "+tag(conf(k).t,conf(k).c):""),ok))});
+  if(K.pressure){var g=D.pressure.savedC*z,ok=Math.abs(g/K.pressure-1)<.05;all=all&&ok;r.push(row(L("خفض ضغط الهواء","Air pressure"),m(K.pressure),m(g)+"<br>"+pc(g/K.pressure)+L(" من المزروع"," of planted"),ok))}
+  var h=tbl([L("النظام","System"),L("الإجابة المزروعة","Planted answer"),L("السيستم لقى","The system found")],r);
+  if(T.faults.length){var C=S.V.checks,has=function(re,sc,st){return C.some(function(c){return re.test(c.check)&&(!sc||c.scope===sc)&&(st||["warn","fail"]).indexOf(c.status)>=0})},
+    F=[[L("عداد الـ chillers بيقرا 75%","Chiller meter reads 75%"),conf("ch").l===0,L("خطأ الموديل ","Model error ")+pc(D.systems.ch.calib.cvrmse)+L("، والثقة بقت ضعيفة",", confidence set to low")],
+       [L("10 ساعات تبريد ناقصة","10 h of cooling data missing"),has(/Blank/,"cooling_load_kWth",["fail"]),L("فحص فشل","Check failed")],
+       [L("عداد هواء واقف 14 ساعة","Air meter frozen 14 h"),has(/Flat-line/,"compressor_kWe_actual"),L("ملاحظة: عداد متجمد","Warning: frozen meter")],
+       [L("3 قفزات في عداد الموقع","3 spikes on the site meter"),has(/Spikes/,"site_elec_kWe_actual")&&outliers("site_elec_kWe_actual").slice(0,3).sort().join()==="2025-02-12 11:00,2025-06-17 11:00,2025-10-20 11:00",L("ملاحظة: أكبر 3 قيم شاذة هي بالظبط ساعات القفزات","Warning: the 3 largest outliers are exactly the spike hours")],
+       [L("فاتورة سبتمبر زيادة 30%","September bill 30% too high"),has(/monthly elec/,null,["fail"]),L("فحص فشل: الفاتورة مش مطابقة للعداد","Check failed: bill does not match meter")]];
+    F.forEach(function(x){all=all&&x[1]});h+='<h3 style="margin-top:20px">'+L("الأعطال المزروعة في البيانات","Planted data faults")+"</h3>"+tbl([L("العطل","Fault"),L("السيستم قال إيه","What the system said"),L("الحكم","Verdict")],F.map(function(x){return[x[0],x[1]?x[2]:"–",tag(x[1]?L("اكتشفه","Caught"):L("فاته","Missed"),x[1]?"go":"bad")]}))}
+  return'<div class="card sy"><h3>'+L("النتيجة: ","Result: ")+(all?L("السيستم نجح في التجربة دي","the system passed this test"):L("في حاجة محتاجة مراجعة","something needs checking"))+"</h3>"+h+
+   how(L("الإجابة المزروعة محسوبة ببرنامج Python منفصل: جرّب كل تركيبات الوحدات في كل ساعة على شبكة 1% أو 2%، وطرح أرخصها من اللي اشتغل. السيستم بيطلع أقل منها شوية، لأنه مش بيوقف وحدة ويشغّلها تاني عشان وفر أقل من تكلفة البدء. مقبول: من 85% لـ 103%. وفي النظام السليم: فرق أقل من 1.2%. ولازم خطأ الموديل يبقى تحت 10%، ما عدا chillers تجربة 4 لأن عدادها متخرّب قصداً. الرقم السالب معناه إنه قبل يصرف طاقة أكتر شوية عشان يقلل مرات بدء الوحدات.","The planted answer comes from a separate Python program: it tries every combination for every hour on a 1% or 2% grid and subtracts the cheapest from what ran. The system lands slightly lower because it will not stop and restart a unit for less than the start-up cost. Accepted: 85% to 103%; for a healthy system, a gap under 1.2%. Model error must also be below 10%, except for the test 4 chillers, whose meter is corrupted on purpose. A negative figure means it accepted slightly more energy to cut unit starts."))+"</div>"
+}
+function vLab(){
+  var D=S.D,T=S.test,z=scale(),h='<h2 class="pt">'+L("معمل التجارب","Test lab")+'</h2><p class="sub">'+L("5 شيتات Excel لمصانع افتراضية، وكل شيت مزروع فيه مشكلة إحنا عارفين إجابتها. ابدأ من 1 بالترتيب: من 1 لـ 4 نفس المصنع ونفس الطقس، وبنغيّر جزء واحد كل مرة.","Five Excel files for invented plants, each with a planted problem whose answer we know. Start from 1: tests 1 to 4 are the same plant and weather with one area changed each time.")+'</p><div class="tests">'+
+   LAB.map(function(x){var t=TT(x.no);return'<button class="tb'+(T&&T.no===x.no?" on":"")+'" data-lab="'+x.no+'"><small>'+L("تجربة ","Test ")+x.no+"</small><b>"+t[0]+"</b><small>"+t[1]+"</small></button>"}).join("")+"</div>";
+  if(S.edited)h+='<div class="card" style="margin-top:14px"><b>'+L("إنت عدّلت شيت التجربة.","You edited the test sheet.")+"</b><p>"+L("كويس. الإجابة المزروعة مبقتش تنطبق عليه، فتابع بنفسك تأثير تعديلك في الملخص والرسمة اللي تحت.","Good. The planted answer no longer applies, so follow the effect of your change in the summary and the chart below.")+"</p></div>";
+  if(T){h+='<div class="card sy"><h3>'+L("اللي زرعناه في تجربة ","What we planted in test ")+T.no+"</h3><p>"+TT(T.no)[2]+'</p><div class="row" style="margin-top:12px"><button class="btn" id="lD">'+L("نزّل الشيت Excel","Download the Excel file")+"</button></div></div>"+labResult()}
+  else if(!S.edited)h+='<div class="card" style="margin-top:14px"><b>'+L("دوس على تجربة 1 عشان تبدأ.","Tap test 1 to start.")+"</b><p>"+L("اللي تحت بيشرح تفكير السيستم على البيانات المفتوحة دلوقتي.","Below, the system’s reasoning is explained on the data currently open.")+"</p></div>";
+  var cmb=0;KS.forEach(function(k){cmb+=((1<<D.systems[k].sys.k)-1)*D.n});
+  h+='<div class="card sy"><h3>'+L("بيفكر إزاي؟ 6 خطوات","How does it think? 6 steps")+'</h3><ol class="st">'+[
+   [L("يشك في البيانات الأول","It doubts the data first"),f(D.n)+L(" ساعة اتفحصت. "," hours checked; ")+L("فحوص فشلت: ","checks failed: ")+f(S.V.summary.fail)+L("، وملاحظات: ",", warnings: ")+f(S.V.summary.warn)+"."],
+   [L("يختبر نفسه على اللي حصل","It tests itself on what happened"),L("يحسب استهلاك الوحدات اللي اشتغلت فعلاً ويقارنه بالعداد. الخطأ: ","It computes the use of the units that really ran and compares it with the meter. Error: ")+KS.map(function(k){var c=D.systems[k].calib;return sn(k)+" "+(c?pc(c.cvrmse,1):"–")}).join(L("، ",", "))+"."],
+   [L("يجرّب كل الاحتمالات","It tries every possibility"),f(cmb)+L(" تركيبة في السنة. مفيش تخمين ولا AI: كل تركيبة بتتحسب."," combinations over the year. No guessing and no AI: each one is computed.")],
+   [L("يوزّع الحمل على الأرخص","It gives load to the cheapest"),L("جوه كل تركيبة، كل 1% حمل زيادة يروح للوحدة اللي هتشيله بأقل كهرباء. البويلرات بيجرّب لها نسب توزيع مختلفة وياخد الأقل غاز.","Inside each combination, every extra 1% of load goes to the unit that carries it with the least electricity. For boilers it tries different splits and keeps the one with the least gas.")],
+   [L("يربط الساعات ببعض","It links the hours together"),L("تشغيل وحدة ليه تكلفة وأقل مدة، فبيختار أرخص مسار للسنة كلها مش أرخص ساعة (Dynamic Programming). مرات بدء الـ chillers: ","Starting a unit has a cost and a minimum run, so it picks the cheapest path for the whole year, not the cheapest hour (dynamic programming). Chiller starts: ")+f(D.systems.ch.actStarts*z)+L(" حصلت، و"," happened, ")+f(D.systems.ch.r.starts*z)+L(" في الحل."," in the solution.")],
+   [L("يقارن بالجنيه","It compares in money"),L("اللي حصل ","What ran ")+m(round(D.total.modelC*z))+L("، والأمثل ",", optimum ")+m(round(D.total.optC*z))+L(". الفرق ",". Gap ")+m(round(D.total.gapC*z))+L(" في السنة. الأرقام دي طاقة بس: تكلفة بدء الوحدات داخلة في الاختيار، ومش داخلة هنا."," per year. These are energy only: start-up cost is part of the choice but not of these totals.")]
+  ].map(function(x){return"<li><div><b>"+x[0]+'</b><span class="x">'+x[1]+"</span></div></li>"}).join("")+"</ol></div>";
+  h+='<div class="card sy"><h3>'+L("شوفه وهو بيختار","Watch it choose")+'</h3><p class="sub">'+L("حرّك الحمل، وشوف كل تركيبة بتستهلك كام ومين بيكسب.","Move the load and see what each combination uses and which one wins.")+'</p><div class="row" style="margin-top:10px"><div class="seggr">'+KS.map(function(k){return'<button data-lk="'+k+'">'+[L("تبريد","Chillers"),L("هواء","Air"),L("بويلرات","Boilers")][KS.indexOf(k)]+"</button>"}).join("")+'</div></div><div dir="ltr" style="margin-top:8px"><input type="range" id="lR" min="0" max="100" aria-label="'+L("الحمل","Load")+'"></div><div id="lb"></div></div>';
+  h+='<div class="card sy"><h3>'+L("احسبها بإيدك","Check it by hand")+'</h3><p class="sub">'+L("شيت Excel بمعادلات حية بيحل ساعة واحدة بطريقة رياضية تانية (Lagrange). اكتب فيه نفس الحمل والحرارة الرطبة اللي فوق مع تجربة 1 أو 2، والمفروض يطلع نفس الرقم للتركيبات اللي مفيش قدامها ملاحظة.","An Excel file with live formulas solves one hour with a different method (Lagrange). Enter the load and wet bulb shown above with test 1 or 2 open; it should give the same number for every combination without a note.")+'</p><button class="btn" id="lH" style="margin-top:10px">'+L("نزّل شيت الحساب","Download the calculation sheet")+"</button></div>";
+  return h
+}
+function labBody(){
+  var k=S.lk,s=S.D.systems[k],y=s.sys,K=y.k,t=S.lt,cap=0,u,D0=S.ld,h,q=new Float64Array(K),A=[],col=SY[k].hx,u0=k==="cp"?1:0;for(u=0;u<K;u++)cap+=y.cap(u,t);
+  $$("[data-lk]").forEach(function(b){b.classList.toggle("on",b.dataset.lk===k);b.setAttribute("aria-pressed",b.dataset.lk===k)});
+  var act=y.hasOn?s.actMask[t]:0,x0=Math.abs(D0-y.demand[t])<1e-6;
+  for(var mk=1;mk<1<<K;mk++){var p=UDI.allocate(y,t,mk,D0,q,s.r.method),c=0;for(u=0;u<K;u++)if(mk&(1<<u))c+=y.cap(u,t);A.push({m:mk,p:p,c:c,q:Array.from(q)})}
+  A.sort(function(a,b){return a.p-b.p||a.c-b.c});var fe=A.filter(function(a){return a.p<Infinity}),no=A.length-fe.length,w=fe[0],pr=s.pArr[t];
+  var W=Math.min(620,Math.max(300,$("#lb").clientWidth||620)),N=60,mx=0,cv=A.map(function(a){var P=[];for(var i=1;i<=N;i++){var d=cap*i/N;if(d>a.c+1e-9)break;var v=UDI.allocate(y,t,a.m,d,q,s.r.method);if(v<Infinity){P.push([d,v]);if(v>mx)mx=v}}return{m:a.m,P:P}}),X=function(d){return 46+d/cap*(W-60)},Y=function(v){return 232-v/(mx*1.05)*212},pt=function(P){return P.map(function(p,i){return(i?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1)}).join("")};
+  var sv='<svg viewBox="0 0 '+W+' 268" style="max-width:'+W+'px" role="img" aria-label="'+L("استهلاك كل تركيبة حسب الحمل","Energy of each combination by load")+'"><path d="M46 20V232H'+(W-14)+'" fill="none" stroke="#9AA8A0"/>';
+  cv.forEach(function(c){if(c.m!==(w&&w.m))sv+='<path d="'+pt(c.P)+'" fill="none" stroke="#BECAC3" stroke-width="1.500"/>'});
+  if(w)sv+='<path d="'+pt(cv.filter(function(c){return c.m===w.m})[0].P)+'" fill="none" stroke="'+col+'" stroke-width="3.500"/><circle cx="'+X(D0)+'" cy="'+Y(w.p)+'" r="6" fill="'+col+'"/>';
+  sv+='<path d="M'+X(D0)+' 20V232" stroke="#10231D" stroke-dasharray="4 4"/><g font-size="13" fill="#566860"><text x="40" y="24" text-anchor="end">'+raw(mx)+'</text><text x="40" y="236" text-anchor="end">0</text><text x="'+(W-14)+'" y="252" text-anchor="end">'+raw(cap)+" "+SY[k].o[2]+'</text><text x="52" y="16">'+SY[k].u+"</text></g></svg>";
+  h='<p style="margin-top:6px"><b>'+L("الحمل ","Load ")+f(D0,u0)+" "+SY[k].o[2]+"</b>"+(k==="ch"?" · "+L("حرارة رطبة ","wet bulb ")+f(S.V.cleaned.outdoor_WB_C[t],1)+" °C":"")+" · "+(x0?L("ساعة حقيقية من الشيت: ","a recorded hour: "):L("ظروف ساعة ","conditions of "))+'<span dir="ltr">'+S.M.hourly.ts[t]+"</span></p>";
+  h+=w?'<p class="ver" style="color:'+col+'">'+L("الفايز: ","Winner: ")+ids(y,w.m)+" · "+f(w.p,1)+" kW · "+m(w.p*pr)+L("/ساعة","/h")+"</p>":'<p class="ver" style="color:var(--bad)">'+L("مفيش تركيبة تكفي الحمل ده.","No combination can carry this load.")+"</p>";
+  h+='<div class="cv">'+sv+'</div><p class="sub">'+L("كل خط تركيبة. الملوّن هو الفايز عند الحمل ده، وبيقف عند أقصى سعته.","Each line is a combination. The coloured one wins at this load and ends at its maximum capacity.")+"</p>";
+  h+=tbl([L("التركيبة، وحمل كل وحدة","Combination and unit load"),SY[k].u,L("جنيه/ساعة","Cost/h"),L("الفرق","Extra")],fe.filter(function(a,i){return i<6||(x0&&a.m===act)}).map(function(a){return[(a===w?"<b>":"")+'<span dir="ltr">'+UDI.idsOf(y,a.m).map(function(n){var j=y.units.findIndex(function(z){return z.id===n});return'<span style="white-space:nowrap">'+n+" "+Math.round(100*a.q[j]/y.cap(j,t))+"%</span>"}).join(" + ")+"</span>"+(a===w?"</b><br>"+tag(L("الأرخص","cheapest"),"go"):"")+(x0&&a.m===act?"<br>"+tag(L("اللي اشتغل","what ran"),"ask"):""),f(a.p,1),f(a.p*pr),a===w?"–":'<span dir="ltr">+'+raw((a.p-w.p)*pr)+"</span>"]}));
+  h+='<p class="sub">'+(no?L("تركيبات سعتها أقل من الحمل، فاستبعدها: ","Combinations rejected because they cannot carry the load: ")+f(no)+". ":"")+(x0&&s.r.maskT[t]!==(w&&w.m)?L("في حل السنة اختار ","In the year solution it chose ")+ids(y,s.r.maskT[t])+L(" الساعة دي، عشان تكلفة البدء وأقل مدة تشغيل."," for this hour because of start-up cost and minimum run time."):"")+"</p>"+(x0?"":'<button class="btn" id="l0">'+L("ارجع لحمل الساعة الحقيقي","Back to the recorded load")+"</button>");
+  $("#lb").innerHTML=U(h);if($("#l0"))$("#l0").onclick=function(){S.ld=y.demand[t];$("#lR").value=100*S.ld/cap;labBody()}
+}
+function wireLab(){
+  function pick(k){var s=S.D.systems[k],y=s.sys,b=0,bg=-1,c=0;for(var t=0;t<S.D.n;t++){var g=y.hasOn?(s.actP[t]-s.r.optTot[t])*s.pArr[t]:0;if(g>bg){bg=g;b=t}}S.lk=k;S.lt=b;S.ld=y.demand[b];for(var u=0;u<y.k;u++)c+=y.cap(u,b);S.lc=c;$("#lR").value=100*S.ld/c;labBody()}
+  $$("[data-lk]").forEach(function(b){b.onclick=function(){pick(b.dataset.lk)}});
+  $("#lR").oninput=function(){S.ld=Math.max(.01,+this.value/100)*S.lc;labBody()};
+  $$("[data-lab]").forEach(function(b){b.onclick=async function(){var n=+b.dataset.lab;busy(L("بنفتح شيت التجربة…","Opening the test file…"));await new Promise(function(r){setTimeout(r,20)});var r=await readXlsx(await b64("#lab"+n).arrayBuffer());if(await load(r,"Test"+n+".xlsx",false))window.scrollTo(0,0)}});
+  if($("#lD"))$("#lD").onclick=function(){dl(S.test.file,b64("#lab"+S.test.no))};
+  $("#lH").onclick=function(){dl("Hand_Check.xlsx",b64("#labh"))};
+  if(S.lk&&S.lt!=null&&S.lt<S.D.n&&S.ld!=null){$("#lR").value=100*S.ld/S.lc;labBody()}else pick("ch")
+}
 function vData(){
   var h='<h2 class="pt">'+L("جرّبها على بياناتك","Try it on your data")+'</h2><p class="sub">'+L("الملف بيتقري جوه المتصفح بس، ومش بيترفع في أي مكان. الصفحة مش بتحتفظ بيه بعد ما تقفلها.","The file is read inside your browser and is never uploaded. The page does not keep it after you close it.")+"</p>";
   if(S.err)h+='<div class="card err" style="margin-top:14px"><b><span dir="auto">'+esc(S.err.name)+"</span> "+L("متحمّلش. صلّح دول وحمّله تاني:","was not loaded. Fix these and load it again:")+"</b>"+Object.keys(S.err.e).map(function(k){return'<div dir="ltr" style="text-align:left;margin-top:8px"><b>'+esc(k)+"</b><ul>"+S.err.e[k].map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+"</ul></div>"}).join("")+(S.M?"<p>"+L("البيانات اللي كانت شغالة لسه زي ما هي.","The data that was already loaded is unchanged.")+"</p>":"")+"</div>";
@@ -318,24 +409,24 @@ function wireData(){
   $("#bB").onclick=function(){var b=atob($("#blank").textContent.trim()),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);dl("Compass_Input_Template.xlsx",new Blob([u],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}))};
   $("#bL").onclick=function(){$("#file").click()};if($("#bE"))$("#bE").onclick=function(){load(EX,"",true)}
 }
-$("#file").onchange=async function(e){var x=e.target.files[0];if(!x)return;e.target.value="";busy(L("بنقرا الملف…","Reading the file…"));try{var r=await readXlsx(await x.arrayBuffer());await load(r,x.name,false)&&(S.tab="home",draw())}catch(er){S.err={name:x.name,e:{"":[er.message]}};busy();S.tab="data";draw()}};
+$("#file").onchange=async function(e){var x=e.target.files[0];if(!x)return;e.target.value="";busy(L("بنقرا الملف…","Reading the file…"));try{var r=await readXlsx(await x.arrayBuffer());await load(r,x.name,false)&&(S.tab=S.test||S.edited?"lab":"home",draw())}catch(er){S.err={name:x.name,e:{"":[er.message]}};busy();S.tab="data";draw()}};
 function draw(){
   var ar=S.lang==="ar",R=document.documentElement;R.lang=S.lang;R.dir=ar?"rtl":"ltr";
   document.title=L("بوصلة المرافق","Utility Compass");$("#brand").textContent=L("بوصلة المرافق","Utility Compass");$("#site").textContent=S.M?S.M.site.site_name:"";$("#lang").textContent=ar?"English":"عربي";$("#lang").lang=ar?"en":"ar";
-  $("#demo").hidden=!S.ex||!S.M;$("#demo").textContent=L("مثال ببيانات اصطناعية لمصنع افتراضي، مش أرقام مصنع حقيقي","Example with synthetic data for an invented plant, not a real site");
+  $("#demo").hidden=!(S.ex||S.test||S.edited)||!S.M;$("#demo").textContent=S.edited?L("شيت تجربة متعدّل: بيانات اصطناعية","Edited test sheet: synthetic data"):S.test?L("تجربة ","Test ")+S.test.no+L(": بيانات اصطناعية من المعمل",": synthetic lab data"):L("مثال ببيانات اصطناعية لمصنع افتراضي، مش أرقام مصنع حقيقي","Example with synthetic data for an invented plant, not a real site");
   $("#nav").innerHTML=TABS.map(function(t){return'<button data-t="'+t[0]+'" class="'+(t[0]===S.tab?"on":"")+'"'+(t[0]===S.tab?' aria-current="page"':"")+'><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="'+t[3]+'"/></svg>'+L(t[1],t[2])+"</button>"}).join("");
   $$("[data-t]").forEach(function(b){b.onclick=function(){go(b.dataset.t)}});
   $("#foot").innerHTML=S.M?L("المحرك ","Engine ")+'<span dir="ltr">'+UDI.VERSION+"</span> · "+L("بصمة البيانات ","Data ID ")+'<span dir="ltr">'+S.M.fingerprint+"</span> · "+L("بيشتغل من غير إنترنت","Works offline"):"";
   if(!S.M&&S.tab!=="data"){$("#main").innerHTML="";return}
-  $("#main").innerHTML=U({home:vHome,plan:vPlan,plant:vPlant,more:vMore,data:vData}[S.tab]());
+  $("#main").innerHTML=U({home:vHome,plan:vPlan,plant:vPlant,more:vMore,lab:vLab,data:vData}[S.tab]());
   $$("[data-go]").forEach(function(b){b.onclick=function(){go(b.dataset.go)}});
-  if(S.tab==="plan")wirePlan();if(S.tab==="plant")wirePlant();if(S.tab==="data")wireData();
+  if(S.tab==="plan")wirePlan();if(S.tab==="plant")wirePlant();if(S.tab==="data")wireData();if(S.tab==="lab")wireLab();
   document.documentElement.style.setProperty("--x","0")
 }
 function go(t){S.tab=t;if(t!=="data")S.err=null;history.replaceState(null,"","#"+t);draw();window.scrollTo(0,0)}
 $("#lang").onclick=function(){S.lang=S.lang==="ar"?"en":"ar";try{localStorage.setItem("compass:lang",S.lang)}catch(e){}if(S.M)S.dec=decisions();draw()};
 var h0=location.hash.slice(1);if(TABS.some(function(t){return t[0]===h0}))S.tab=h0;
-var EX=JSON.parse($("#ex").textContent);draw();load(EX,"",true).then(function(){window.__READY=true});
+LAB=JSON.parse($("#labk").textContent);var EX=JSON.parse($("#ex").textContent);draw();load(EX,"",true).then(function(){window.__READY=true});
 })();
 </script>
 </body>
